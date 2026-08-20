@@ -1,6 +1,7 @@
 package ca.fxco.moreculling;
 
 import ca.fxco.moreculling.config.ConfigUpdater;
+import ca.fxco.moreculling.config.ModMenuConfig;
 import ca.fxco.moreculling.config.MoreCullingConfig;
 import me.shedaniel.autoconfig.AutoConfig;
 import me.shedaniel.autoconfig.serializer.Toml4jConfigSerializer;
@@ -12,7 +13,7 @@ import net.minecraft.tags.TagKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.ModContainer;
-import net.minecraftforge.fml.loading.FMLEnvironment;
+import net.minecraftforge.client.ConfigScreenHandler.ConfigScreenFactory;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -30,8 +31,10 @@ public class MoreCulling {
     public static Logger LOGGER = LoggerFactory.getLogger(MOD_ID);
     public static MoreCullingConfig CONFIG = new MoreCullingConfig();
 
-    public MoreCulling() {
+    public MoreCulling(ModContainer container) {
         init();
+        container.registerExtensionPoint(ConfigScreenFactory.class,
+                () -> new ConfigScreenFactory(ModMenuConfig::createConfigScreen));
     }
 
     public static void init() {
