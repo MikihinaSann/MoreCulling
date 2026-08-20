@@ -21,7 +21,7 @@ import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
 
-@Restriction(require = {@Condition("sodium"), @Condition("embeddium")})
+@Restriction(require = {@Condition("embeddium")})
 @Mixin(value = ItemRenderer.class, priority = 1200)
 public class ItemRenderer_sodiumMixin {
 

@@ -9,7 +9,7 @@ import me.jellysquid.mods.sodium.client.gui.options.control.Control;
  *
  * @since 0.12.0
  */
-@Restriction(require = {@Condition("sodium"), @Condition("embeddium")})
+@Restriction(require = {@Condition("embeddium")})
 public interface ConfigSodiumOption<T> {
 
     /**

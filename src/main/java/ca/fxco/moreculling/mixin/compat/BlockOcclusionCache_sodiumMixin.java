@@ -18,7 +18,7 @@ import org.spongepowered.asm.mixin.injection.callback.LocalCapture;
 /**
  * Sodium Support
  */
-@Restriction(require = {@Condition("sodium"), @Condition("embeddium")})
+@Restriction(require = {@Condition("embeddium")})
 @Pseudo
 @Mixin(targets = "me.jellysquid.mods.sodium.client.render.chunk.compile.pipeline.BlockOcclusionCache")
 public class BlockOcclusionCache_sodiumMixin {

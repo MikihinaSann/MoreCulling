@@ -21,7 +21,7 @@ import java.util.List;
 
 import static ca.fxco.moreculling.utils.CompatUtils.IS_MODERNFIX_LOADED;
 
-@Restriction(require = {@Condition("sodium"), @Condition("embeddium")})
+@Restriction(require = {@Condition("embeddium")})
 @Mixin(SodiumOptionsGUI.class)
 public class SodiumOptionsGUIMixin extends Screen {
 
