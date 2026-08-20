@@ -88,7 +88,7 @@ public class FloatSliderControl implements Control<Float> {
             int sliderWidth = this.sliderBounds.getWidth();
             int sliderHeight = this.sliderBounds.getHeight();
 
-            String label = this.text;
+            String label = String.format(this.text, this.getFloatValue());
             int labelWidth = this.font.width(label);
 
             this.drawString(drawContext, label, sliderX + sliderWidth - labelWidth, sliderY + (sliderHeight / 2) - 4, 0xFFFFFFFF);
