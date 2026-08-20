@@ -13,6 +13,7 @@ import net.minecraft.tags.TagKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.ModContainer;
+import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
 import net.minecraftforge.client.ConfigScreenHandler.ConfigScreenFactory;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -31,8 +32,10 @@ public class MoreCulling {
     public static Logger LOGGER = LoggerFactory.getLogger(MOD_ID);
     public static MoreCullingConfig CONFIG = new MoreCullingConfig();
 
-    public MoreCulling(ModContainer container) {
+    public MoreCulling() {
         init();
+        // Register config screen via FMLJavaModLoadingContext (Forge 1.20.1 way)
+        ModContainer container = FMLJavaModLoadingContext.get().getActiveContainer();
         container.registerExtensionPoint(ConfigScreenFactory.class,
                 () -> new ConfigScreenFactory(ModMenuConfig::createConfigScreen));
     }
