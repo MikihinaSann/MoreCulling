@@ -1,6 +1,7 @@
 package ca.fxco.moreculling;
 
 import ca.fxco.moreculling.config.ConfigUpdater;
+import ca.fxco.moreculling.config.EmbeddiumOptionIntegration;
 import ca.fxco.moreculling.config.ModMenuConfig;
 import ca.fxco.moreculling.config.MoreCullingConfig;
 import me.shedaniel.autoconfig.AutoConfig;
@@ -15,6 +16,7 @@ import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.ModContainer;
 import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
 import net.minecraftforge.client.ConfigScreenHandler.ConfigScreenFactory;
+import net.minecraftforge.fml.ModList;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -38,6 +40,10 @@ public class MoreCulling {
         ModContainer container = FMLJavaModLoadingContext.get().getActiveContainer();
         container.registerExtensionPoint(ConfigScreenFactory.class,
                 () -> new ConfigScreenFactory(ModMenuConfig::createConfigScreen));
+        // Register Embeddium options page via event bus (works with Sodium Options API)
+        if (ModList.get().isLoaded("embeddium")) {
+            EmbeddiumOptionIntegration.init();
+        }
     }
 
     public static void init() {

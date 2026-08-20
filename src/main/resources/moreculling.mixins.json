@@ -36,7 +36,6 @@
     "compat.ItemRenderer_sodiumMixin",
     "entities.Cuboid_cullMixin",
     "entities.ItemFrameRenderer_cullMixin",
-    "gui.SodiumOptionsGUIMixin",
     "models.BakedModel_extendsMixin",
     "models.SimpleBakedModel_cacheMixin",
     "models.BuiltInModel_cacheMixin",
