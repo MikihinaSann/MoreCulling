@@ -8,7 +8,7 @@ version="${version}"
 displayName="More Culling"
 displayURL="https://modrinth.com/mod/moreculling"
 issueTrackerURL="https://github.com/fxmorin/moreculling/issues"
-logoFile="assets/moreculling/MoreCulling.png"
+logoFile="moreculling.png"
 authors="FX - PR0CESS"
 description='''
 A mod that changes how multiple types of culling are handled in order to improve performance
