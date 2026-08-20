@@ -5,11 +5,11 @@ import me.fallenbreath.conditionalmixin.api.annotation.Restriction;
 import me.jellysquid.mods.sodium.client.gui.options.control.Control;
 
 /**
- * Extend your ConfigOption with this interface to use a custom sodium Control
+ * Extend your ConfigOption with this interface to use a custom sodium/embeddium Control
  *
  * @since 0.12.0
  */
-@Restriction(require = @Condition("sodium"))
+@Restriction(require = {@Condition("sodium"), @Condition("embeddium")})
 public interface ConfigSodiumOption<T> {
 
     /**

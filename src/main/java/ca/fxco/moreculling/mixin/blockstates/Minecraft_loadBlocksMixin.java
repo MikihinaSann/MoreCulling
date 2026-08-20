@@ -2,26 +2,26 @@ package ca.fxco.moreculling.mixin.blockstates;
 
 import ca.fxco.moreculling.MoreCulling;
 import ca.fxco.moreculling.api.block.MoreBlockCulling;
-import net.minecraft.client.MinecraftClient;
-import net.minecraft.client.RunArgs;
-import net.minecraft.registry.Registries;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.Options;
+import net.minecraft.core.registries.BuiltInRegistries;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-@Mixin(MinecraftClient.class)
-public class MinecraftClient_loadBlocksMixin {
+@Mixin(Minecraft.class)
+public class Minecraft_loadBlocksMixin {
 
 
     @Inject(
-            method = "<init>(Lnet/minecraft/client/RunArgs;)V",
+            method = "<init>(Lnet/minecraft/client/Options;)V",
             at = @At("RETURN")
     )
-    private void onInit(RunArgs args, CallbackInfo ci) {
-        Registries.BLOCK.forEach(block -> {
+    private void onInit(Options args, CallbackInfo ci) {
+        BuiltInRegistries.BLOCK.forEach(block -> {
             ((MoreBlockCulling) block).setCanCull(MoreCulling.CONFIG.modCompatibility.putIfAbsent(
-                    Registries.BLOCK.getId(block).getNamespace(),
+                    BuiltInRegistries.BLOCK.getKey(block).getNamespace(),
                     MoreCulling.CONFIG.useOnModdedBlocksByDefault
             ));
         });

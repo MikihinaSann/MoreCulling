@@ -7,12 +7,12 @@ import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import me.fallenbreath.conditionalmixin.api.annotation.Condition;
 import me.fallenbreath.conditionalmixin.api.annotation.Restriction;
-import net.minecraft.block.BlockState;
-import net.minecraft.client.render.item.ItemRenderer;
-import net.minecraft.client.render.model.BakedModel;
-import net.minecraft.client.render.model.BakedQuad;
-import net.minecraft.util.math.Direction;
-import net.minecraft.util.math.random.Random;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.client.renderer.entity.ItemRenderer;
+import net.minecraft.client.resources.model.BakedModel;
+import net.minecraft.client.renderer.block.model.BakedQuad;
+import net.minecraft.core.Direction;
+import net.minecraft.util.RandomSource;
 import org.objectweb.asm.Opcodes;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
@@ -21,7 +21,7 @@ import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
 
-@Restriction(require = @Condition("sodium"))
+@Restriction(require = {@Condition("sodium"), @Condition("embeddium")})
 @Mixin(value = ItemRenderer.class, priority = 1200)
 public class ItemRenderer_sodiumMixin {
 
@@ -36,7 +36,7 @@ public class ItemRenderer_sodiumMixin {
             at = @At(
                     value = "FIELD",
                     target = "Lme/jellysquid/mods/sodium/client/util/DirectionUtil;" +
-                            "ALL_DIRECTIONS:[Lnet/minecraft/util/math/Direction;",
+                            "ALL_DIRECTIONS:[Lnet/minecraft/core/Direction;",
                     opcode = Opcodes.GETSTATIC
             )
     )
@@ -52,13 +52,13 @@ public class ItemRenderer_sodiumMixin {
             method = "@MixinSquared:Handler",
             at = @At(
                     value = "INVOKE",
-                    target = "Lnet/minecraft/client/render/model/BakedModel;getQuads(" +
-                            "Lnet/minecraft/block/BlockState;Lnet/minecraft/util/math/Direction;" +
-                            "Lnet/minecraft/util/math/random/Random;)Ljava/util/List;"
+                    target = "Lnet/minecraft/client/resources/model/BakedModel;getQuads(" +
+                            "Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/core/Direction;" +
+                            "Lnet/minecraft/util/RandomSource;)Ljava/util/List;"
             )
     )
     private List<BakedQuad> moreculling$onlySomeFaces$Sodium(BakedModel instance, BlockState blockState,
-                                                             Direction direction, Random random,
+                                                             Direction direction, RandomSource random,
                                                              Operation<List<BakedQuad>> original) {
         if (ItemRendererStates.DIRECTIONS != null) {
             List<BakedQuad> bakedQuads = new ArrayList<>(original.call(instance, blockState, direction, random));
@@ -66,7 +66,7 @@ public class ItemRenderer_sodiumMixin {
             quads:
             while (iterator.hasNext()) {
                 BakedQuad bakedQuad = iterator.next();
-                Direction face = bakedQuad.getFace();
+                Direction face = bakedQuad.getDirection();
                 for (Direction dir : ItemRendererStates.DIRECTIONS) {
                     if (face == dir) {
                         continue quads;

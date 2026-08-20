@@ -1,9 +1,9 @@
 package ca.fxco.moreculling.api.block;
 
-import net.minecraft.block.BlockState;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.Direction;
-import net.minecraft.world.BlockView;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.world.level.BlockGetter;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.Optional;
@@ -32,7 +32,7 @@ public interface MoreBlockCulling {
      *
      * @since 0.3.0
      */
-    default Optional<Boolean> customShouldDrawFace(BlockView view, BlockState thisState, BlockState sideState,
+    default Optional<Boolean> customShouldDrawFace(BlockGetter view, BlockState thisState, BlockState sideState,
                                                    BlockPos thisPos, BlockPos sidePos, Direction side) {
         return Optional.empty();
     }
@@ -77,7 +77,7 @@ public interface MoreBlockCulling {
 
     /**
      * This method allows you to specify if this block should be allowed to be culled against.
-     * By default, it returns `state.isIn(DONT_CULL)`
+     * By default, it returns `state.is(DONT_CULL)`
      *
      * @since 0.8.0
      */
@@ -89,7 +89,7 @@ public interface MoreBlockCulling {
 
     /**
      * This method allows you to specify if this block should be allowed to be culled against.
-     * By default, it returns `state.isIn(DONT_CULL)`
+     * By default, it returns `state.is(DONT_CULL)`
      * Allows you to pass the side to check against
      *
      * @since 0.14.0

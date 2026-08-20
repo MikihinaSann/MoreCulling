@@ -1,7 +1,7 @@
 package ca.fxco.moreculling.api.map;
 
 /**
- * MapOpacity is an interface that should be used on classes that extend MapState
+ * MapOpacity is an interface that should be used on classes that extend MapItemSavedData
  * Allows you to cache map translucency
  *
  * @since 0.9.0

@@ -1,13 +1,14 @@
 package ca.fxco.moreculling.api.sprite;
+import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 
 import ca.fxco.moreculling.api.data.QuadBounds;
-import net.minecraft.client.texture.NativeImage;
+import com.mojang.blaze3d.platform.NativeImage;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
 
 /**
- * SpriteOpacity is an interface that should be used on classes that extend Sprite
+ * SpriteOpacity is an interface that should be used on classes that extend TextureAtlasSprite
  * It allows your custom sprite to take full advantage of MoreCulling's culling techniques.
  *
  * @since 0.3.0

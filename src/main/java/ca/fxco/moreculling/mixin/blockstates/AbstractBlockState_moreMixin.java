@@ -6,13 +6,13 @@ import ca.fxco.moreculling.api.blockstate.MoreStateCulling;
 import ca.fxco.moreculling.api.model.BakedOpacity;
 import ca.fxco.moreculling.utils.BitUtils;
 import ca.fxco.moreculling.utils.CacheUtils;
-import net.minecraft.block.AbstractBlock;
-import net.minecraft.block.Block;
-import net.minecraft.block.BlockState;
-import net.minecraft.client.render.model.BakedModel;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.Direction;
-import net.minecraft.world.BlockView;
+import net.minecraft.world.level.block.state.BlockBehaviour;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.client.resources.model.BakedModel;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.world.level.BlockGetter;
 import org.jetbrains.annotations.Nullable;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
@@ -20,7 +20,7 @@ import org.spongepowered.asm.mixin.Unique;
 
 import java.util.Optional;
 
-@Mixin(AbstractBlock.AbstractBlockState.class)
+@Mixin(BlockBehaviour.BlockStateBase.class)
 public abstract class AbstractBlockState_moreMixin implements MoreStateCulling {
 
     @Unique
@@ -38,7 +38,7 @@ public abstract class AbstractBlockState_moreMixin implements MoreStateCulling {
     public boolean moreculling$hasQuadsOnSide(@Nullable Direction direction) {
         if (moreculling$emptyFaces == -1) {
             moreculling$emptyFaces = 0;
-            BakedModel model = MoreCulling.blockRenderManager.getModel(this.asBlockState());
+            BakedModel model = MoreCulling.blockRenderManager.getBlockModel(this.asBlockState());
             if (model != null) {
                 ((BakedOpacity) model).resetTranslucencyCache(this.asBlockState());
             }
@@ -70,7 +70,7 @@ public abstract class AbstractBlockState_moreMixin implements MoreStateCulling {
     }
 
     @Override
-    public final Optional<Boolean> customShouldDrawFace(BlockView view, BlockState sideState,
+    public final Optional<Boolean> customShouldDrawFace(BlockGetter view, BlockState sideState,
                                                         BlockPos thisPos, BlockPos sidePos, Direction side) {
         return ((MoreBlockCulling) this.getBlock()).customShouldDrawFace(
                 view, this.asBlockState(), sideState, thisPos, sidePos, side

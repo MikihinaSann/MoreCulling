@@ -1,16 +1,18 @@
 package ca.fxco.moreculling.mixin;
+import net.minecraft.client.renderer.LightTexture;
+import net.minecraft.client.renderer.culling.Frustum;
 
 import ca.fxco.moreculling.MoreCulling;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.llamalad7.mixinextras.sugar.Share;
 import com.llamalad7.mixinextras.sugar.ref.LocalBooleanRef;
-import net.minecraft.client.render.*;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.Box;
-import net.minecraft.world.Heightmap;
-import net.minecraft.world.World;
-import net.minecraft.world.biome.Biome;
+import net.minecraft.client.renderer.*;
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.biome.Biome;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
@@ -18,7 +20,7 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.LocalCapture;
 
-@Mixin(WorldRenderer.class)
+@Mixin(LevelRenderer.class)
 public class WorldRenderer_rainMixin {
 
     @Shadow
@@ -29,26 +31,26 @@ public class WorldRenderer_rainMixin {
             locals = LocalCapture.CAPTURE_FAILSOFT,
             at = @At(
                     value = "INVOKE",
-                    target = "Lnet/minecraft/world/World;getBiome(" +
-                            "Lnet/minecraft/util/math/BlockPos;)Lnet/minecraft/registry/entry/RegistryEntry;",
+                    target = "Lnet/minecraft/world/level/Level;getBiome(" +
+                            "Lnet/minecraft/core/BlockPos;)Lnet/minecraft/core/registries/entry/RegistryEntry;",
                     shift = At.Shift.BEFORE
             )
     )
-    private void moreculling$checkRainFrustum(LightmapTextureManager manager, float tickDelta, double cameraX,
-                                              double cameraY, double cameraZ, CallbackInfo ci, float f, World world,
-                                              int i, int j, int k, Tessellator tessellator,
-                                              BufferBuilder bufferBuilder, int l, int m, float g,
-                                              BlockPos.Mutable mutable,
+    private void moreculling$checkRainFrustum(LightTexture manager, float tickDelta, double cameraX,
+                                              double cameraY, double cameraZ, CallbackInfo ci, float f, Level world,
+                                              int i, int j, int k, com.mojang.blaze3d.vertex.Tesselator tessellator,
+                                              com.mojang.blaze3d.vertex.BufferBuilder bufferBuilder, int l, int m, float g,
+                                              BlockPos.MutableBlockPos mutable,
                                               @Share("skipLoop") LocalBooleanRef skipLoopRef) {
         if (!MoreCulling.CONFIG.rainCulling) {
             return;
         }
-        skipLoopRef.set(!this.frustum.isVisible(new Box(
+        skipLoopRef.set(!this.frustum.isVisible(new AABB(
                 mutable.getX() + 1,
                 world.getHeight(),
                 mutable.getZ() + 1,
                 mutable.getX(),
-                world.getTopY(Heightmap.Type.MOTION_BLOCKING, mutable.getX(), mutable.getZ()),
+                world.getHeight(Heightmap.Types.MOTION_BLOCKING, mutable.getX(), mutable.getZ()),
                 mutable.getZ()
         )));
     }

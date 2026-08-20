@@ -1,12 +1,11 @@
 package ca.fxco.moreculling.mixin.blocks;
 
 import ca.fxco.moreculling.api.block.MoreBlockCulling;
-import net.fabricmc.loader.api.FabricLoader;
-import net.minecraft.block.BlockState;
-import net.minecraft.block.FletchingTableBlock;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.Direction;
-import net.minecraft.world.BlockView;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.FletchingTableBlock;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.world.level.BlockGetter;
 import org.spongepowered.asm.mixin.Mixin;
 
 import java.util.Optional;
@@ -18,11 +17,11 @@ public class FletchingTableBlock_devMixin implements MoreBlockCulling {
 
     @Override
     public boolean usesCustomShouldDrawFace(BlockState state) {
-        return FabricLoader.getInstance().isDevelopmentEnvironment(); // Dev enviroment only
+        return !net.minecraftforge.fml.loading.FMLLoader.isProduction(); // Dev enviroment only
     }
 
     @Override
-    public Optional<Boolean> customShouldDrawFace(BlockView view, BlockState thisState, BlockState sideState,
+    public Optional<Boolean> customShouldDrawFace(BlockGetter view, BlockState thisState, BlockState sideState,
                                                   BlockPos thisPos, BlockPos sidePos, Direction side) {
         return Optional.of(false);
     }

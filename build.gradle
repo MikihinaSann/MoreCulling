@@ -1,108 +1,88 @@
-import net.fabricmc.loom.task.RemapJarTask
-
 plugins {
-    id 'fabric-loom' version '1.14-SNAPSHOT'
+    id 'eclipse'
+    id 'idea'
     id 'maven-publish'
+    id 'net.minecraftforge.gradle' version '[6.0,6.2)'
 }
 
+version = mod_version
+group = maven_group
+archivesBaseName = archives_base_name
 
-version = project.minecraft_version+'-'+project.mod_version
-group = project.maven_group
-
-base {
-    archivesName = archives_base_name
+java {
+    toolchain.languageVersion = JavaLanguageVersion.of(17)
 }
 
+// Include api sources in main source set for compilation
 sourceSets {
-    api{
-        java {
-            compileClasspath += main.compileClasspath
-        }
-    }
     main {
         java {
-            compileClasspath += api.output
-            runtimeClasspath += api.output
+            srcDir 'src/api/java'
         }
     }
 }
 
 repositories {
-    allprojects {
-        repositories {
-            maven { url 'https://jitpack.io' }
-        }
-    }
-    maven { //AutoConfig
-        name = "Shedaniel's Maven"
-        url = "https://maven.shedaniel.me/"
-    }
-    exclusiveContent {
-        forRepository {
-            maven {
-                name = "Modrinth"
-                url = "https://api.modrinth.com/maven"
-            }
-        }
-        filter {
-            includeGroup "maven.modrinth"
-        }
-    }
+    maven { url 'https://maven.shedaniel.me/' }
+    maven { url 'https://maven.blamejared.com' }
+    maven { url 'https://maven.fallenbreath.me/releases' }
+    maven { url 'https://maven.bawnorton.com/releases' }
+    maven { url 'https://api.modrinth.com/maven' }
+    maven { url 'https://cursemaven.com' }
+    maven { url 'https://jitpack.io' }
 }
 
-loom {
-    accessWidenerPath = file("src/main/resources/moreculling.accesswidener")
+minecraft {
+    mappings channel: 'official', version: '1.20.1'
+
+    // Access Transformer disabled - using mixin accessors instead
+    // accessTransformer = file('src/main/resources/META-INF/accesstransformer.cfg')
+
     runs {
         client {
-            vmArg("-Dsodium.checks.issue2561=false")
-            vmArg("-Dmixin.debug.export=true")
-            programArgs "--username", "PR0CESS", "--uuid", UUID.randomUUID().toString()
+            workingDirectory project.file('run')
+            property 'forge.logging.markers', 'REGISTRIES'
+            property 'forge.logging.console.level', 'debug'
+            mods {
+                "${mod_id}" {
+                    source sourceSets.main
+                }
+            }
         }
     }
 }
 
 dependencies {
-    //to change the versions see the gradle.properties file
-    minecraft "com.mojang:minecraft:${project.minecraft_version}"
-    mappings "net.fabricmc:yarn:${project.yarn_mappings}:v2"
-    modImplementation "net.fabricmc:fabric-loader:${project.loader_version}"
+    minecraft 'net.minecraftforge:forge:1.20.1-47.4.10'
 
-    // Conditional-Mixins
-    modImplementation "com.github.Fallen-Breath:conditional-mixin:${project.conditional_mixins_version}"
-    include "com.github.Fallen-Breath:conditional-mixin:${project.conditional_mixins_version}"
+    // Cloth Config (includes AutoConfig)
+    implementation fg.deobf("me.shedaniel.cloth:cloth-config-forge:${cloth_config_version}")
 
-    // Fabric Compat
-    modImplementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_version}"
+    // Embeddium (Sodium port for Forge)
+    compileOnly fg.deobf("org.embeddedt:embeddium-1.20.1:${embeddium_version}")
+    
 
-    // Sodium Compat
-    modImplementation "maven.modrinth:sodium:${project.sodium_version}"
-    // ^ Change to `modCompileOnly` to test without sodium
+    // Conditional Mixin
+    implementation "me.fallenbreath:conditional-mixin-forge:${conditional_mixins_version}"
 
-    //ModMenu Compat
-    modImplementation "maven.modrinth:modmenu:${project.modmenu_version}"
-    modCompileOnly "maven.modrinth:modernfix:${project.modern_fix_version}"
-
-    //AutoConfig
-    //modCompileOnly "me.shedaniel.cloth:cloth-config-fabric:${project.cloth_config_version}"
-    modApi("me.shedaniel.cloth:cloth-config-fabric:${project.cloth_config_version}") {
-        exclude(group: "net.fabricmc.fabric-api")
+    // MixinExtras
+    compileOnly(annotationProcessor("io.github.llamalad7:mixinextras-common:${mixinextras_version}"))
+    implementation(jarJar("io.github.llamalad7:mixinextras-forge:${mixinextras_version}")) {
+        jarJar.ranged(it, "[${mixinextras_version},)")
     }
 
-    implementation(annotationProcessor("io.github.llamalad7:mixinextras-fabric:${project.mixinextras_version}"))
-    include(implementation(annotationProcessor("com.github.bawnorton.mixinsquared:mixinsquared-fabric:${project.mixinsquared_version}")))
+    // MixinSquared
+    compileOnly(annotationProcessor("com.github.bawnorton.mixinsquared:mixinsquared-common:${mixinsquared_version}"))
+    implementation(jarJar("com.github.bawnorton.mixinsquared:mixinsquared-forge:${mixinsquared_version}")) {
+        jarJar.ranged(it, "[${mixinsquared_version},)")
+    }
 }
 
 processResources {
     inputs.property "version", project.version
-
-    filesMatching("fabric.mod.json") {
-        expand "version": project.version
+    filesMatching('META-INF/mods.toml') {
+        expand 'version': project.version
     }
-}
-
-tasks.withType(AbstractArchiveTask) {
-    reproducibleFileOrder = true
-    preserveFileTimestamps = false
 }
 
 tasks.withType(JavaCompile) {
@@ -112,35 +92,17 @@ tasks.withType(JavaCompile) {
 
 tasks.withType(Jar) {
     from "LICENSE"
-    from sourceSets.api.output
 }
 
-task apiJar(type: Jar) {
-    archiveClassifier = "api-dev"
-    from sourceSets.api.output
-}
-
-task remapApiJar(type: RemapJarTask) {
-    archiveClassifier = "api"
-
-    input = apiJar.archiveFile.get().asFile
-    addNestedDependencies = false
-}
-remapApiJar.dependsOn(apiJar)
-
-// configure the maven publication
-publishing {
-    publications {
-        main (MavenPublication) {
-            artifactId "moreculling"
-            artifact(remapJar)
-        }
-
-        api (MavenPublication) {
-            artifactId "moreculling-api"
-            artifact(remapApiJar)
-        }
+jar {
+    manifest {
+        attributes([
+            'Specification-Title'     : mod_id,
+            'Specification-Vendor'    : 'FX - PR0CESS',
+            'Specification-Version'   : project.version,
+            'Implementation-Title'    : project.name,
+            'Implementation-Version'  : project.version,
+            'Implementation-Vendor'   : 'FX - PR0CESS',
+        ])
     }
 }
-
-build.dependsOn remapApiJar

@@ -1,20 +1,20 @@
 package ca.fxco.moreculling.api.renderers;
 
-import net.minecraft.client.render.Camera;
-import net.minecraft.client.render.VertexConsumer;
-import net.minecraft.client.render.VertexConsumerProvider;
-import net.minecraft.client.render.model.BakedModel;
-import net.minecraft.client.util.math.MatrixStack;
-import net.minecraft.entity.decoration.ItemFrameEntity;
-import net.minecraft.item.ItemStack;
-import net.minecraft.util.math.Direction;
+import net.minecraft.client.Camera;
+import com.mojang.blaze3d.vertex.VertexConsumer;
+import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.resources.model.BakedModel;
+import com.mojang.blaze3d.vertex.PoseStack;
+import net.minecraft.world.entity.decoration.ItemFrame;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.core.Direction;
 import org.jetbrains.annotations.Nullable;
 
 /**
  * This interface allows you to call the MoreCulling methods used for item rendering.
  * This gives you access to the custom MoreCulling rendering methods, in order to allow everyone to benefit from the
  * performance boost that MoreCulling can offer.<br/>
- * Use these methods over ones provided in {@link net.minecraft.client.render.item.ItemRenderer}
+ * Use these methods over ones provided in {@link net.minecraft.client.renderer.entity.ItemRenderer}
  *
  * @since 0.8.0
  */
@@ -27,8 +27,8 @@ public interface ExtendedItemRenderer {
      *
      * @since 0.8.0
      */
-    void renderBakedItemModelWithoutFace(BakedModel model, ItemStack stack, int light, int overlay,
-                                         MatrixStack matrices, VertexConsumer vertices,
+    void renderModelListsWithoutFace(BakedModel model, ItemStack stack, int light, int overlay,
+                                         PoseStack matrices, VertexConsumer vertices,
                                          @Nullable Direction withoutFace);
 
     /**
@@ -37,7 +37,7 @@ public interface ExtendedItemRenderer {
      *
      * @since 0.8.0
      */
-    void renderBakedItemModelForFace(BakedModel model, ItemStack stack, int light, int overlay, MatrixStack matrices,
+    void renderModelListsForFace(BakedModel model, ItemStack stack, int light, int overlay, PoseStack matrices,
                                      VertexConsumer vertices, Direction face);
 
     /**
@@ -46,8 +46,8 @@ public interface ExtendedItemRenderer {
      *
      * @since 0.8.0
      */
-    void renderBakedItemModelOnly3Faces(BakedModel model, ItemStack stack, int light, int overlay,
-                                        MatrixStack matrices, VertexConsumer vertices,
+    void renderModelListsOnly3Faces(BakedModel model, ItemStack stack, int light, int overlay,
+                                        PoseStack matrices, VertexConsumer vertices,
                                         Direction faceX, Direction faceY, Direction faceZ);
 
     /**
@@ -56,6 +56,6 @@ public interface ExtendedItemRenderer {
      *
      * @since 0.20.0
      */
-    void renderItemFrameItem(ItemStack stack, MatrixStack matrices, VertexConsumerProvider vertexConsumers, int light,
-                             ItemFrameEntity frame, Camera camera);
+    void renderItemFrameItem(ItemStack stack, PoseStack matrices, MultiBufferSource vertexConsumers, int light,
+                             ItemFrame frame, Camera camera);
 }

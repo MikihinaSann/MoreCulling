@@ -1,14 +1,14 @@
 package ca.fxco.moreculling.utils;
 
 import ca.fxco.moreculling.api.data.QuadBounds;
-import net.minecraft.client.render.VertexFormats;
-import net.minecraft.client.render.model.BakedQuad;
-import net.minecraft.client.texture.Sprite;
+import com.mojang.blaze3d.vertex.DefaultVertexFormat;
+import net.minecraft.client.renderer.block.model.BakedQuad;
+import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import org.joml.*;
 import org.joml.Math;
 
 public class VertexUtils {
-    private static final int VERTEX_STRIDE = VertexFormats.POSITION_COLOR_TEXTURE_LIGHT_NORMAL.getVertexSizeInteger();
+    private static final int VERTEX_STRIDE = DefaultVertexFormat.BLOCK.getVertexSize();
 
     public static final float FAST_NORM = 0.0625F; // 1 / 16
 
@@ -36,37 +36,37 @@ public class VertexUtils {
         );
     }
 
-    private static Vector2f getPos(Sprite sprite, int[] data, int vertexIndex, int imageWidth, int imageHeight) {
+    private static Vector2f getPos(TextureAtlasSprite sprite, int[] data, int vertexIndex, int imageWidth, int imageHeight) {
         final int index = vertexIndex * VERTEX_STRIDE;
-        float width = sprite.getMaxU() - sprite.getMinU();
-        float height = sprite.getMaxV() - sprite.getMinV();
+        float width = sprite.getU1() - sprite.getU0();
+        float height = sprite.getV1() - sprite.getV0();
         return new Vector2f(
-                ((Float.intBitsToFloat(data[index + 4]) - sprite.getMinU()) / width) * imageWidth, // x
-                ((Float.intBitsToFloat(data[index + 5]) - sprite.getMinV()) / height) * imageHeight // y
+                ((Float.intBitsToFloat(data[index + 4]) - sprite.getU0()) / width) * imageWidth, // x
+                ((Float.intBitsToFloat(data[index + 5]) - sprite.getV0()) / height) * imageHeight // y
         );
     }
 
     public static QuadBounds getQuadBounds(BakedQuad quad, int imageWidth, int imageHeight) {
         Vector2i minPos = new Vector2i(Integer.MAX_VALUE);
         Vector2i maxPos = new Vector2i(-Integer.MAX_VALUE);
-        int[] vertexData = quad.getVertexData();
+        int[] vertexData = quad.getVertices();
         for (int i = 0; i < 4; i++) {
             Vector2f tmpPos = getPos(quad.getSprite(), vertexData, i, imageWidth, imageHeight);
-            Vector2i pos = new Vector2i(Math.round(tmpPos.x), Math.round(tmpPos.y));
+            Vector2i pos = new Vector2i(Math.round(tmpPos.x()), Math.round(tmpPos.y()));
             minPos.min(pos);
             maxPos.max(pos);
         }
-        return new QuadBounds(minPos.x, minPos.y, maxPos.x, maxPos.y);
+        return new QuadBounds(minPos.x(), minPos.y(), maxPos.x(), maxPos.y());
     }
 
     public static boolean isAxisAligned(BakedQuad quad) {
-        int[] vertexData = quad.getVertexData();
+        int[] vertexData = quad.getVertices();
         Vector3f p1 = getPos(vertexData, 0);
         Vector3f p4 = getPos(vertexData, 3);
-        if (p1.y == p4.y) {
+        if (p1.y() == p4.y()) {
             Vector3f p2 = getPos(vertexData, 1);
             Vector3f p3 = getPos(vertexData, 2);
-            return p2.y == p3.y && !(p1.y != p2.y && (p1.x != p3.x && p1.z != p3.z));
+            return p2.y() == p3.y() && !(p1.y() != p2.y() && (p1.x() != p3.x() && p1.z() != p3.z()));
         }
         return false;
     }

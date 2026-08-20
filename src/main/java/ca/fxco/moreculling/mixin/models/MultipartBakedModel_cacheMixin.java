@@ -6,14 +6,14 @@ import ca.fxco.moreculling.api.quad.QuadOpacity;
 import ca.fxco.moreculling.utils.BitUtils;
 import ca.fxco.moreculling.utils.CullingUtils;
 import ca.fxco.moreculling.utils.DirectionUtils;
-import net.minecraft.block.BlockState;
-import net.minecraft.client.render.model.BakedModel;
-import net.minecraft.client.render.model.BakedQuad;
-import net.minecraft.client.render.model.MultipartBakedModel;
-import net.minecraft.util.math.Direction;
-import net.minecraft.util.math.random.Random;
-import net.minecraft.util.shape.VoxelShape;
-import net.minecraft.util.shape.VoxelShapes;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.client.resources.model.BakedModel;
+import net.minecraft.client.renderer.block.model.BakedQuad;
+import net.minecraft.client.resources.model.MultiPartBakedModel;
+import net.minecraft.core.Direction;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.phys.shapes.VoxelShape;
+import net.minecraft.world.phys.shapes.Shapes;
 import org.apache.commons.lang3.tuple.Pair;
 import org.jetbrains.annotations.Nullable;
 import org.spongepowered.asm.mixin.Final;
@@ -27,15 +27,15 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 import java.util.List;
 import java.util.function.Predicate;
 
-@Mixin(value = MultipartBakedModel.class, priority = 1010)
-public abstract class MultipartBakedModel_cacheMixin implements BakedOpacity {
+@Mixin(value = MultiPartBakedModel.class, priority = 1010)
+public abstract class MultiPartBakedModel_cacheMixin implements BakedOpacity {
 
     @Shadow
     @Final
     private List<Pair<Predicate<BlockState>, BakedModel>> components;
 
     @Shadow
-    public abstract List<BakedQuad> getQuads(@Nullable BlockState state, @Nullable Direction face, Random random);
+    public abstract List<BakedQuad> getQuads(@Nullable BlockState state, @Nullable Direction face, RandomSource random);
 
     @Override
     public void resetTranslucencyCache(BlockState state) {
@@ -69,7 +69,7 @@ public abstract class MultipartBakedModel_cacheMixin implements BakedOpacity {
                     if (cachedShape == null) {
                         cachedShape = shape;
                     } else {
-                        cachedShape = VoxelShapes.union(cachedShape, shape);
+                        cachedShape = Shapes.or(cachedShape, shape);
                     }
                 }
             }

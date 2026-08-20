@@ -1,4 +1,5 @@
 package ca.fxco.moreculling.mixin.blocks;
+import net.minecraft.world.level.block.state.BlockBehaviour;
 
 import ca.fxco.moreculling.MoreCulling;
 import ca.fxco.moreculling.api.block.LeavesCulling;
@@ -7,13 +8,13 @@ import ca.fxco.moreculling.api.blockstate.MoreStateCulling;
 import ca.fxco.moreculling.api.model.BakedOpacity;
 import ca.fxco.moreculling.config.option.LeavesCullingMode;
 import ca.fxco.moreculling.utils.CullingUtils;
-import net.minecraft.block.Block;
-import net.minecraft.block.BlockState;
-import net.minecraft.block.LeavesBlock;
-import net.minecraft.state.property.IntProperty;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.Direction;
-import net.minecraft.world.BlockView;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.LeavesBlock;
+import net.minecraft.world.level.block.state.properties.IntegerProperty;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.world.level.BlockGetter;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
@@ -30,19 +31,19 @@ public class LeavesBlock_typesMixin extends Block implements MoreBlockCulling, L
 
     @Shadow
     @Final
-    public static IntProperty DISTANCE;
+    public static IntegerProperty DISTANCE;
 
-    public LeavesBlock_typesMixin(Settings settings) {
+    public LeavesBlock_typesMixin(BlockBehaviour.Properties settings) {
         super(settings);
     }
 
     @Override
-    public boolean isSideInvisible(BlockState state, BlockState stateFrom, Direction direction) {
+    public boolean skipRendering(BlockState state, BlockState stateFrom, Direction direction) {
         if (MoreCulling.CONFIG.leavesCullingMode == FAST || CullingUtils.areLeavesOpaque() ||
                 (MoreCulling.CONFIG.leavesCullingMode == VERTICAL && direction.getAxis() == Direction.Axis.Y)) {
-            return stateFrom.getBlock() instanceof LeavesCulling || super.isSideInvisible(state, stateFrom, direction);
+            return stateFrom.getBlock() instanceof LeavesCulling || super.skipRendering(state, stateFrom, direction);
         }
-        return super.isSideInvisible(state, stateFrom, direction);
+        return super.skipRendering(state, stateFrom, direction);
     }
 
     @Override
@@ -51,10 +52,10 @@ public class LeavesBlock_typesMixin extends Block implements MoreBlockCulling, L
     }
 
     @Override
-    public Optional<Boolean> customShouldDrawFace(BlockView view, BlockState thisState, BlockState sideState,
+    public Optional<Boolean> customShouldDrawFace(BlockGetter view, BlockState thisState, BlockState sideState,
                                                   BlockPos thisPos, BlockPos sidePos, Direction side) {
         return switch (MoreCulling.CONFIG.leavesCullingMode) {
-            case STATE -> sideState.getBlock() instanceof LeavesCulling && sideState.get(DISTANCE) % 3 != 1 ?
+            case STATE -> sideState.getBlock() instanceof LeavesCulling && sideState.getValue(DISTANCE) % 3 != 1 ?
                     Optional.of(false) : Optional.empty();
             case CHECK -> CullingUtils.shouldDrawFaceCheck(view, sideState, thisPos, sidePos, side);
             case GAP -> CullingUtils.shouldDrawFaceGap(view, sideState, sidePos, side);

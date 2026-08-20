@@ -1,12 +1,12 @@
 package ca.fxco.moreculling.api.model;
 
-import net.minecraft.client.render.model.json.ModelElementFace;
-import net.minecraft.util.Identifier;
+import net.minecraft.client.renderer.block.model.BlockElementFace;
+import net.minecraft.resources.ResourceLocation;
 
 import java.util.List;
 
 /**
- * ExtendedUnbakedModel is an interface that should be used on classes that extend JsonUnbakedModel
+ * ExtendedUnbakedModel is an interface that should be used on classes that extend BlockModel
  * It allows unbaked models to use custom cullshapes & modify some inner workings
  *
  * @since 0.15.0
@@ -25,7 +25,7 @@ public interface ExtendedUnbakedModel {
      *
      * @since 0.15.0
      */
-    List<CullShapeElement> getCullShapeElements(Identifier id);
+    List<CullShapeElement> getCullShapeElements(ResourceLocation id);
 
     /**
      * When set to true, the cull shape is completely ignored and instead the model will be used as the cull shape
@@ -39,13 +39,13 @@ public interface ExtendedUnbakedModel {
      *
      * @since 0.15.0
      */
-    boolean getUseModelShape(Identifier id);
+    boolean getUseModelShape(ResourceLocation id);
 
     /**
-     * ModelElementFace is just final's, that should not change. However you can create a new ModelElementFace or wrap
+     * BlockElementFace is just final's, that should not change. However you can create a new BlockElementFace or wrap
      * it. Do this to modify the element face data.
      *
      * @since 0.15.0
      */
-    ModelElementFace modifyElementFace(ModelElementFace elementFace);
+    BlockElementFace modifyElementFace(BlockElementFace elementFace);
 }

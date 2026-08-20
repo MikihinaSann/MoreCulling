@@ -1,0 +1,39 @@
+modLoader="javafml"
+loaderVersion="[47,)"
+license="LGPL-2.1-only"
+
+[[mods]]
+modId="moreculling"
+version="${version}"
+displayName="More Culling"
+displayURL="https://modrinth.com/mod/moreculling"
+issueTrackerURL="https://github.com/fxmorin/moreculling/issues"
+logoFile="assets/moreculling/MoreCulling.png"
+authors="FX - PR0CESS"
+description='''
+A mod that changes how multiple types of culling are handled in order to improve performance
+'''
+
+[[mixins]]
+config = "moreculling.mixins.json"
+
+[[dependencies.moreculling]]
+    modId="forge"
+    mandatory=true
+    versionRange="[47,)"
+    ordering="NONE"
+    side="BOTH"
+
+[[dependencies.moreculling]]
+    modId="minecraft"
+    mandatory=true
+    versionRange="[1.20.1,1.20.2)"
+    ordering="NONE"
+    side="BOTH"
+
+[[dependencies.moreculling]]
+    modId="cloth_config"
+    mandatory=true
+    versionRange="[11.0.99,)"
+    ordering="AFTER"
+    side="BOTH"

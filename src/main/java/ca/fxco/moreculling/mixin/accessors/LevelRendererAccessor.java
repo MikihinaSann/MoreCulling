@@ -1,12 +1,12 @@
 package ca.fxco.moreculling.mixin.accessors;
 
-import net.minecraft.client.render.Frustum;
-import net.minecraft.client.render.WorldRenderer;
+import net.minecraft.client.renderer.culling.Frustum;
+import net.minecraft.client.renderer.LevelRenderer;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.gen.Accessor;
 
-@Mixin(WorldRenderer.class)
-public interface WorldRendererAccessor {
+@Mixin(LevelRenderer.class)
+public interface LevelRendererAccessor {
 
     @Accessor
     Frustum getFrustum();

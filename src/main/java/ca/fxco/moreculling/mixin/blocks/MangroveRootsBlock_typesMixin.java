@@ -1,17 +1,18 @@
 package ca.fxco.moreculling.mixin.blocks;
+import net.minecraft.world.level.block.state.BlockBehaviour;
 
 import ca.fxco.moreculling.MoreCulling;
 import ca.fxco.moreculling.api.block.LeavesCulling;
 import ca.fxco.moreculling.api.block.MoreBlockCulling;
 import ca.fxco.moreculling.config.option.LeavesCullingMode;
 import ca.fxco.moreculling.utils.CullingUtils;
-import net.minecraft.block.Block;
-import net.minecraft.block.BlockState;
-import net.minecraft.block.LeavesBlock;
-import net.minecraft.block.MangroveRootsBlock;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.Direction;
-import net.minecraft.world.BlockView;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.LeavesBlock;
+import net.minecraft.world.level.block.MangroveRootsBlock;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.world.level.BlockGetter;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
@@ -22,13 +23,13 @@ import java.util.Optional;
 @Mixin(value = MangroveRootsBlock.class, priority = 1220)
 public class MangroveRootsBlock_typesMixin extends Block implements MoreBlockCulling, LeavesCulling {
 
-    public MangroveRootsBlock_typesMixin(Settings settings) {
+    public MangroveRootsBlock_typesMixin(BlockBehaviour.Properties settings) {
         super(settings);
     }
 
 
     @Inject(
-            method = "isSideInvisible",
+            method = "skipRendering",
             at = @At(value = "HEAD"),
             cancellable = true
     )
@@ -51,7 +52,7 @@ public class MangroveRootsBlock_typesMixin extends Block implements MoreBlockCul
     }
 
     @Override
-    public Optional<Boolean> customShouldDrawFace(BlockView view, BlockState thisState, BlockState sideState,
+    public Optional<Boolean> customShouldDrawFace(BlockGetter view, BlockState thisState, BlockState sideState,
                                                   BlockPos thisPos, BlockPos sidePos, Direction side) {
         return switch (MoreCulling.CONFIG.leavesCullingMode) { // Can't use state culling here
             case CHECK -> CullingUtils.shouldDrawFaceCheck(view, sideState, sidePos, thisPos, side);

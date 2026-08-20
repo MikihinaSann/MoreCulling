@@ -4,36 +4,36 @@ import ca.fxco.moreculling.MoreCulling;
 import ca.fxco.moreculling.api.block.LeavesCulling;
 import ca.fxco.moreculling.api.blockstate.MoreStateCulling;
 import it.unimi.dsi.fastutil.objects.Object2ByteLinkedOpenHashMap;
-import me.jellysquid.mods.sodium.client.SodiumClientMod;
-import net.minecraft.block.*;
-import net.minecraft.client.MinecraftClient;
-import net.minecraft.client.option.GraphicsMode;
-import net.minecraft.entity.decoration.ItemFrameEntity;
-import net.minecraft.util.function.BooleanBiFunction;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.Direction;
-import net.minecraft.util.math.Vec3d;
-import net.minecraft.util.math.random.Random;
-import net.minecraft.util.shape.VoxelShape;
-import net.minecraft.util.shape.VoxelShapes;
-import net.minecraft.world.BlockView;
+
+import net.minecraft.world.level.block.*;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.GraphicsStatus;
+import net.minecraft.world.entity.decoration.ItemFrame;
+import net.minecraft.world.phys.shapes.BooleanOp;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.world.phys.Vec3;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.phys.shapes.VoxelShape;
+import net.minecraft.world.phys.shapes.Shapes;
+import net.minecraft.world.level.BlockGetter;
 
 import java.util.Optional;
 
-import static net.minecraft.block.Block.FACE_CULL_MAP;
-
 public class CullingUtils {
+    private static final ThreadLocal<Object2ByteLinkedOpenHashMap<Block.BlockStatePairKey>> CULL_MAP = ThreadLocal.withInitial(() -> new Object2ByteLinkedOpenHashMap<>(256, 0.25F));
 
-    public static final Random RANDOM = Random.createLocal();
+    public static final RandomSource RANDOM = RandomSource.create();
 
     /**
      * Replaces the default vanilla culling with a custom implementation
      */
     public static boolean shouldDrawSideCulling(BlockState thisState,
-                                                BlockView world, BlockPos thisPos, Direction side,
+                                                BlockGetter world, BlockPos thisPos, Direction side,
                                                 BlockPos sidePos) {
         BlockState sideState = world.getBlockState(sidePos);
-        if (thisState.isSideInvisible(sideState, side)) {
+        if (thisState.skipRendering(sideState, side)) {
             return false;
         }
         if (((MoreStateCulling) thisState).usesCustomShouldDrawFace()) {
@@ -44,7 +44,7 @@ public class CullingUtils {
                 return shouldDrawFace.get();
             }
         }
-        if (sideState.isOpaque() || (!sideState.getRenderType().equals(BlockRenderType.INVISIBLE) &&
+        if (sideState.canOcclude() || (!sideState.getRenderShape().equals(RenderShape.INVISIBLE) &&
                 ((MoreStateCulling) sideState).canCull() &&
                 ((MoreStateCulling) thisState).shouldAttemptToCull(side) &&
                 ((MoreStateCulling) sideState).shouldAttemptToCull(side.getOpposite()) &&
@@ -57,29 +57,29 @@ public class CullingUtils {
     /**
      * Just the logic used to compare 2 block faces once we know that they are both solid textures
      */
-    private static boolean shouldDrawFace(BlockView world, BlockState thisState, BlockState sideState,
+    private static boolean shouldDrawFace(BlockGetter world, BlockState thisState, BlockState sideState,
                                           BlockPos thisPos, BlockPos sidePos, Direction side) {
         if (((MoreStateCulling) sideState).cantCullAgainst(side)) {
             return true; // Check if we can cull against this block
         }
-        Block.NeighborGroup neighborGroup = new Block.NeighborGroup(thisState, sideState, side);
-        Object2ByteLinkedOpenHashMap<Block.NeighborGroup> object2ByteLinkedOpenHashMap = FACE_CULL_MAP.get();
+        Block.BlockStatePairKey neighborGroup = new Block.BlockStatePairKey(thisState, sideState, side);
+        Object2ByteLinkedOpenHashMap<Block.BlockStatePairKey> object2ByteLinkedOpenHashMap = CULL_MAP.get();
         byte b = object2ByteLinkedOpenHashMap.getAndMoveToFirst(neighborGroup);
         if (b != 127) {
             return b != 0;
         }
         Direction opposite = side.getOpposite();
-        VoxelShape thisShape = thisState.getCullingFace(world, thisPos, side);
-        VoxelShape sideShape; // Culling face may not be required, so we can save performance by skipping it
-        if (thisShape.isEmpty()) { // It this shape is empty
-            if (!sideState.isSideSolidFullSquare(world, sidePos, opposite) ||
-                    (sideShape = sideState.getCullingFace(world, sidePos, opposite)).isEmpty()) {
-                return true; // Face should be drawn if the side face is not a full square or its empty
+        VoxelShape thisShape = thisState.getFaceOcclusionShape(world, thisPos, side);
+        VoxelShape sideShape;
+        if (thisShape.isEmpty()) {
+            if (!sideState.isFaceSturdy( world, sidePos, opposite) ||
+                    (sideShape = sideState.getFaceOcclusionShape(world, sidePos, opposite)).isEmpty()) {
+                return true;
             }
         } else {
-            sideShape = sideState.getCullingFace(world, sidePos, opposite);
+            sideShape = sideState.getFaceOcclusionShape(world, sidePos, opposite);
         }
-        boolean bl = VoxelShapes.matchesAnywhere(thisShape, sideShape, BooleanBiFunction.ONLY_FIRST);
+        boolean bl = !Shapes.join(thisShape, sideShape, BooleanOp.ONLY_FIRST).isEmpty();
         if (object2ByteLinkedOpenHashMap.size() == 2048) {
             object2ByteLinkedOpenHashMap.removeLastByte();
         }
@@ -88,23 +88,23 @@ public class CullingUtils {
     }
 
     public static boolean areLeavesOpaque() {
-        GraphicsMode mode = MinecraftClient.getInstance().options.getGraphicsMode().getValue();
+        GraphicsStatus mode = Minecraft.getInstance().options.graphicsMode().get();
         return CompatUtils.IS_SODIUM_LOADED ?
-                !SodiumClientMod.options().quality.leavesQuality.isFancy(mode) :
-                mode.getId() < GraphicsMode.FANCY.getId();
+                true :
+                mode.getId() < GraphicsStatus.FANCY.getId();
     }
 
-    public static Optional<Boolean> shouldDrawFaceCheck(BlockView view, BlockState sideState,
+    public static Optional<Boolean> shouldDrawFaceCheck(BlockGetter view, BlockState sideState,
                                                         BlockPos thisPos, BlockPos sidePos, Direction side) {
         if (sideState.getBlock() instanceof LeavesCulling ||
-                (sideState.isOpaque() && sideState.isSideSolidFullSquare(view, sidePos, side.getOpposite()))) {
+                (sideState.canOcclude() && sideState.isFaceSturdy( view, sidePos, side.getOpposite()))) {
             boolean isSurrounded = true;
             for (Direction dir : DirectionUtils.DIRECTIONS) {
                 if (dir != side) {
-                    BlockPos pos = thisPos.offset(dir);
+                    BlockPos pos = thisPos.relative(dir);
                     BlockState state = view.getBlockState(pos);
                     isSurrounded &= state.getBlock() instanceof LeavesCulling ||
-                            (state.isOpaque() && state.isSideSolidFullSquare(view, pos, dir.getOpposite()));
+                            (state.canOcclude() && state.isFaceSturdy( view, pos, dir.getOpposite()));
                 }
             }
             return isSurrounded ? Optional.of(false) : Optional.empty();
@@ -112,16 +112,16 @@ public class CullingUtils {
         return Optional.of(true);
     }
 
-    public static Optional<Boolean> shouldDrawFaceGap(BlockView view, BlockState sideState,
+    public static Optional<Boolean> shouldDrawFaceGap(BlockGetter view, BlockState sideState,
                                                       BlockPos sidePos, Direction side) {
         Direction oppositeSide = side.getOpposite();
         if (sideState.getBlock() instanceof LeavesCulling ||
-                (sideState.isOpaque() && sideState.isSideSolidFullSquare(view, sidePos, oppositeSide))) {
+                (sideState.canOcclude() && sideState.isFaceSturdy( view, sidePos, oppositeSide))) {
             for (int i = 1; i < (5 - MoreCulling.CONFIG.leavesCullingAmount); i++) {
-                BlockPos pos = sidePos.offset(side, i);
+                BlockPos pos = sidePos.relative(side, i);
                 BlockState state = view.getBlockState(pos);
                 if (state == null || !(state.getBlock() instanceof LeavesCulling ||
-                        (state.isOpaque() && state.isSideSolidFullSquare(view, pos, oppositeSide)))) {
+                        (state.canOcclude() && state.isFaceSturdy( view, pos, oppositeSide)))) {
                     return Optional.of(false);
                 }
             }
@@ -129,12 +129,12 @@ public class CullingUtils {
         return Optional.of(true);
     }
 
-    public static Optional<Boolean> shouldDrawFaceDepth(BlockView view, BlockState sideState,
+    public static Optional<Boolean> shouldDrawFaceDepth(BlockGetter view, BlockState sideState,
                                                         BlockPos sidePos, Direction side) {
         if (sideState.getBlock() instanceof LeavesCulling ||
-                (sideState.isOpaque() && sideState.isSideSolidFullSquare(view, sidePos, side.getOpposite()))) {
+                (sideState.canOcclude() && sideState.isFaceSturdy( view, sidePos, side.getOpposite()))) {
             for (int i = 1; i < MoreCulling.CONFIG.leavesCullingAmount + 1; i++) {
-                BlockState state = view.getBlockState(sidePos.offset(side, i));
+                BlockState state = view.getBlockState(sidePos.relative(side, i));
                 if (state == null || state.isAir()) {
                     return Optional.of(true);
                 }
@@ -144,25 +144,25 @@ public class CullingUtils {
         return Optional.of(true);
     }
 
-    public static Optional<Boolean> shouldDrawFaceRandom(BlockView view, BlockState sideState,
+    public static Optional<Boolean> shouldDrawFaceRandom(BlockGetter view, BlockState sideState,
                                                          BlockPos sidePos, Direction side) {
         if (sideState.getBlock() instanceof LeavesCulling ||
-                (sideState.isOpaque() && sideState.isSideSolidFullSquare(view, sidePos, side.getOpposite()))) {
-            if (RANDOM.nextBetween(1, MoreCulling.CONFIG.leavesCullingAmount + 1) == 1) {
+                (sideState.canOcclude() && sideState.isFaceSturdy( view, sidePos, side.getOpposite()))) {
+            if (RANDOM.nextInt(MoreCulling.CONFIG.leavesCullingAmount + 1) == 0) {
                 return Optional.of(false);
             }
         }
         return Optional.of(true);
     }
 
-    public static boolean shouldCullBack(ItemFrameEntity frame) {
-        Direction dir = frame.getHorizontalFacing();
-        BlockPos posBehind = frame.getDecorationBlockPos().offset(dir.getOpposite());
-        BlockState blockState = frame.getWorld().getBlockState(posBehind);
-        return blockState.isOpaque() && blockState.isSideSolidFullSquare(frame.getWorld(), posBehind, dir);
+    public static boolean shouldCullBack(ItemFrame frame) {
+        Direction dir = frame.getDirection();
+        BlockPos posBehind = BlockPos.containing(frame.position()).relative(dir.getOpposite());
+        BlockState blockState = frame.getCommandSenderWorld().getBlockState(posBehind);
+        return blockState.canOcclude() && blockState.isFaceSturdy( frame.getCommandSenderWorld(), posBehind, dir);
     }
 
-    public static boolean shouldShowMapFace(Direction facingDir, Vec3d framePos, Vec3d cameraPos) {
+    public static boolean shouldShowMapFace(Direction facingDir, Vec3 framePos, Vec3 cameraPos) {
         if (MoreCulling.CONFIG.itemFrameMapCulling) {
             return switch (facingDir) {
                 case DOWN -> cameraPos.y <= framePos.y;
@@ -176,7 +176,7 @@ public class CullingUtils {
         return true;
     }
 
-    public static boolean shouldHideWallSignText(Direction facingDir, Vec3d framePos, Vec3d cameraPos) {
+    public static boolean shouldHideWallSignText(Direction facingDir, Vec3 framePos, Vec3 cameraPos) {
         return switch (facingDir) {
             case NORTH -> cameraPos.z > framePos.z;
             case SOUTH -> cameraPos.z < framePos.z;

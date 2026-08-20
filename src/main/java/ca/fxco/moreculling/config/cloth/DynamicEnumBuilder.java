@@ -1,19 +1,20 @@
 package ca.fxco.moreculling.config.cloth;
+import net.minecraft.client.Minecraft;
 
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
-import net.minecraft.text.Text;
+import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.api.distmarker.OnlyIn;
+import net.minecraft.network.chat.Component;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.Objects;
 import java.util.function.Function;
 
-@Environment(EnvType.CLIENT)
+@OnlyIn(Dist.CLIENT)
 public class DynamicEnumBuilder<T extends Enum<?>> extends AbstractDynamicBuilder<T, DynamicEnumEntry<T>, DynamicEnumBuilder<T>> {
     private final Class<T> clazz;
     @Nullable
-    private Function<T, Text> enumNameProvider;
+    private Function<T, Component> enumNameProvider;
 
     public DynamicEnumBuilder(String translationKey, Class<T> clazz) {
         super(translationKey);
@@ -21,13 +22,13 @@ public class DynamicEnumBuilder<T extends Enum<?>> extends AbstractDynamicBuilde
         this.clazz = clazz;
     }
 
-    public DynamicEnumBuilder(String translationKey, Text resetButtonKey, Class<T> clazz) {
+    public DynamicEnumBuilder(String translationKey, Component resetButtonKey, Class<T> clazz) {
         super(translationKey, resetButtonKey);
         Objects.requireNonNull(clazz);
         this.clazz = clazz;
     }
 
-    public DynamicEnumBuilder<T> setEnumNameProvider(Function<T, Text> enumNameProvider) {
+    public DynamicEnumBuilder<T> setEnumNameProvider(Function<T, Component> enumNameProvider) {
         this.enumNameProvider = enumNameProvider;
         return this;
     }
