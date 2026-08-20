@@ -11,6 +11,7 @@ import me.jellysquid.mods.sodium.client.gui.options.control.ControlValueFormatte
 import me.jellysquid.mods.sodium.client.gui.options.control.CyclingControl;
 import me.jellysquid.mods.sodium.client.gui.options.control.SliderControl;
 import me.jellysquid.mods.sodium.client.gui.options.control.TickBoxControl;
+import org.embeddedt.embeddium.client.gui.options.OptionIdentifier;
 import net.minecraftforge.fml.ModList;
 import net.minecraft.network.chat.Component;
 
@@ -229,7 +230,10 @@ public class SodiumOptionPage {
         // Generates all groups created through the API
         groups.addAll(generateOptionGroups());
 
-        return new OptionPage(Component.translatable("moreculling.title"), ImmutableList.copyOf(groups));
+        return new OptionPage(
+                OptionIdentifier.create("moreculling", "moreculling"),
+                Component.translatable("moreculling.title"),
+                ImmutableList.copyOf(groups));
     }
 
     public static OptionImpact optionImpactBridge(ConfigOptionImpact optionImpact) {
