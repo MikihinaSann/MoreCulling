@@ -24,7 +24,7 @@ public class BeaconRenderer_frustumMixin {
             at = @At(
                     value = "INVOKE",
                     target = "Lnet/minecraft/client/renderer/blockentity/BeaconRenderer;" +
-                            "renderBeam(Lcom/mojang/blaze3d/vertex/PoseStack;" +
+                            "renderBeaconBeam(Lcom/mojang/blaze3d/vertex/PoseStack;" +
                             "Lnet/minecraft/client/renderer/MultiBufferSource;FJII[F)V"
             )
     )

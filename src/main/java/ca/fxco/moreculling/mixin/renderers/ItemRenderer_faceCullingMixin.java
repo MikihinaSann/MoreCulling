@@ -12,15 +12,11 @@ import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.llamalad7.mixinextras.sugar.Local;
 import com.llamalad7.mixinextras.sugar.Share;
 import com.llamalad7.mixinextras.sugar.ref.LocalBooleanRef;
-import com.llamalad7.mixinextras.sugar.ref.LocalRef;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.entity.ItemRenderer;
 import net.minecraft.client.resources.model.BakedModel;
 import net.minecraft.client.renderer.block.model.BakedQuad;
-import net.minecraft.client.renderer.block.model.ItemTransforms;
-import net.minecraft.world.item.ItemDisplayContext;
-import net.minecraft.client.renderer.block.model.ItemTransforms;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.client.renderer.block.model.ItemTransform;
 import com.mojang.blaze3d.vertex.PoseStack;
@@ -46,14 +42,14 @@ import static net.minecraft.core.Direction.SOUTH;
 public class ItemRenderer_faceCullingMixin {
 
     @WrapOperation(
-            method = "renderStatic(Lnet/minecraft/world/item/ItemStack;" +
-                    "Lnet/minecraft/client/resources/model/ItemDisplayContext;" +
+            method = "render(Lnet/minecraft/world/item/ItemStack;" +
+                    "Lnet/minecraft/world/item/ItemDisplayContext;" +
                     "ZLcom/mojang/blaze3d/vertex/PoseStack;" +
                     "Lnet/minecraft/client/renderer/MultiBufferSource;" +
                     "IILnet/minecraft/client/resources/model/BakedModel;)V",
             at = @At(
                     value = "INVOKE",
-                    target = "Lnet/minecraft/client/resources/model/ItemDisplayContext;isFirstPerson()Z",
+                    target = "Lnet/minecraft/world/item/ItemDisplayContext;firstPerson()Z",
                     ordinal = 0
             )
     )
@@ -62,15 +58,16 @@ public class ItemRenderer_faceCullingMixin {
     }
 
     @Inject(
-            method = "renderStatic(Lnet/minecraft/world/item/ItemStack;" +
-                    "Lnet/minecraft/client/resources/model/ItemDisplayContext;" +
+            method = "render(Lnet/minecraft/world/item/ItemStack;" +
+                    "Lnet/minecraft/world/item/ItemDisplayContext;" +
                     "ZLcom/mojang/blaze3d/vertex/PoseStack;" +
                     "Lnet/minecraft/client/renderer/MultiBufferSource;" +
                     "IILnet/minecraft/client/resources/model/BakedModel;)V",
             at = @At(
                     value = "INVOKE",
-                    target = "Lnet/minecraft/client/renderer/ItemBlockRenderTypes;getItemLayer(" +
-                            "Lnet/minecraft/world/item/ItemStack;Z)Lnet/minecraft/client/renderer/RenderType;"
+                    target = "Lnet/minecraft/client/resources/model/BakedModel;getRenderPasses(" +
+                            "Lnet/minecraft/world/item/ItemStack;Z)Ljava/util/List;",
+                    remap = false
             )
     )
     private void moreculling$fastTransparencyChecks(ItemStack stack, ItemDisplayContext renderMode,
@@ -86,33 +83,9 @@ public class ItemRenderer_faceCullingMixin {
         }
     }
 
-    @WrapOperation(
-            method = "renderStatic(Lnet/minecraft/world/item/ItemStack;" +
-                    "Lnet/minecraft/client/resources/model/ItemDisplayContext;" +
-                    "ZLcom/mojang/blaze3d/vertex/PoseStack;" +
-                    "Lnet/minecraft/client/renderer/MultiBufferSource;" +
-                    "IILnet/minecraft/client/resources/model/BakedModel;)V",
-            at = @At(
-                    value = "INVOKE",
-                    target = "Lnet/minecraft/client/resources/model/ItemTransforms;getTransformation(" +
-                            "Lnet/minecraft/client/resources/model/ItemDisplayContext;)" +
-                            "Lnet/minecraft/client/resources/model/ItemTransform;"
-            )
-    )
-    private ItemTransform moreculling$getTransformation(
-            ItemTransforms modelTransformation, ItemDisplayContext renderMode,
-            Operation<ItemTransform> original, @Share("transformation") LocalRef<ItemTransform> transformationRef
-    ) {
-        ItemTransform transformation = original.call(modelTransformation, renderMode);
-        if (ItemRendererStates.ITEM_FRAME != null) {
-            transformationRef.set(transformation);
-        }
-        return transformation;
-    }
-
     @Inject(
-            method = "renderStatic(Lnet/minecraft/world/item/ItemStack;" +
-                    "Lnet/minecraft/client/resources/model/ItemDisplayContext;" +
+            method = "render(Lnet/minecraft/world/item/ItemStack;" +
+                    "Lnet/minecraft/world/item/ItemDisplayContext;" +
                     "ZLcom/mojang/blaze3d/vertex/PoseStack;" +
                     "Lnet/minecraft/client/renderer/MultiBufferSource;" +
                     "IILnet/minecraft/client/resources/model/BakedModel;)V",
@@ -121,14 +94,13 @@ public class ItemRenderer_faceCullingMixin {
                     target = "Lnet/minecraft/client/renderer/entity/ItemRenderer;renderModelLists(" +
                             "Lnet/minecraft/client/resources/model/BakedModel;Lnet/minecraft/world/item/ItemStack;" +
                             "IILcom/mojang/blaze3d/vertex/PoseStack;" +
-                            "Lnet/minecraft/client/renderer/VertexConsumer;)V"
+                            "Lcom/mojang/blaze3d/vertex/VertexConsumer;)V"
             )
     )
     private void moreculling$faceRemoval(ItemStack stack, ItemDisplayContext renderMode,
                                          boolean leftHanded, PoseStack matrices,
                                          MultiBufferSource vertexConsumers, int light, int overlay,
                                          BakedModel model, CallbackInfo ci,
-                                         @Share("transformation") LocalRef<ItemTransform> transformationRef,
                                          @Share("isBlockItem") LocalBooleanRef isBlockItemRef) {
         ItemFrame frame = ItemRendererStates.ITEM_FRAME;
         if (frame == null) {
@@ -138,7 +110,7 @@ public class ItemRenderer_faceCullingMixin {
         Vec3 cameraPos = ItemRendererStates.CAMERA.getPosition();
         Vec3 framePos = frame.position();
         boolean isBlockItem = isBlockItemRef.get();
-        ItemTransform transformation = transformationRef.get();
+        ItemTransform transformation = model.getTransforms().getTransform(renderMode);
         boolean canCull = ((!isBlockItem && !frame.isInvisible()) || CullingUtils.shouldCullBack(frame)) &&
                 TransformationUtils.canCullTransformation(transformation);
         double dist = ItemRendererStates.CAMERA.getPosition().distanceTo(framePos);

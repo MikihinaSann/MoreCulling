@@ -22,7 +22,7 @@ public class Deserializer_cullShapeMixin {
     @Inject(
             method = "deserialize(Lcom/google/gson/JsonElement;Ljava/lang/reflect/Type;" +
                     "Lcom/google/gson/JsonDeserializationContext;)" +
-                    "Lnet/minecraft/client/resources/model/BlockModel;",
+                    "Lnet/minecraft/client/renderer/block/model/BlockModel;",
             at = @At("RETURN")
     )
     private void onDeserialize(JsonElement jsonElement, Type type,

@@ -8,7 +8,7 @@ import org.joml.*;
 import org.joml.Math;
 
 public class VertexUtils {
-    private static final int VERTEX_STRIDE = DefaultVertexFormat.BLOCK.getVertexSize();
+    private static final int VERTEX_STRIDE = DefaultVertexFormat.BLOCK.getIntegerSize();
 
     public static final float FAST_NORM = 0.0625F; // 1 / 16
 

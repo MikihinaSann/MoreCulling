@@ -31,11 +31,11 @@ public class WorldRenderer_cloudsMixin {
 
     @Shadow
     @Nullable
-    private CloudStatus lastCloudStatus;
+    private CloudStatus prevCloudsType;
 
     @Inject(
-            method = "renderClouds(Lnet/minecraft/client/renderer/com.mojang.blaze3d.vertex.BufferBuilder;" +
-                    "DDDLnet/minecraft/world/phys/Vec3;)Lnet/minecraft/client/renderer/com.mojang.blaze3d.vertex.BufferBuilder$BuiltBuffer;",
+            method = "buildClouds(Lcom/mojang/blaze3d/vertex/BufferBuilder;DDD" +
+                    "Lnet/minecraft/world/phys/Vec3;)Lcom/mojang/blaze3d/vertex/BufferBuilder$RenderedBuffer;",
             at = @At("HEAD"),
             cancellable = true
     )
@@ -60,7 +60,7 @@ public class WorldRenderer_cloudsMixin {
         RenderSystem.setShader(GameRenderer::getPositionTexColorNormalShader);
         builder.begin(com.mojang.blaze3d.vertex.VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX_COLOR_NORMAL);
         float ab = (float) Math.floor(y / 4.0) * 4.0F;
-        if (this.lastCloudStatus == CloudStatus.FANCY) {
+        if (this.prevCloudsType == CloudStatus.FANCY) {
             RenderSystem.enableCull(); // Enable culling
             for (int ac = -3; ac <= 4; ++ac) {
                 for (int ad = -3; ad <= 4; ++ad) {

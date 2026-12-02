@@ -9,6 +9,8 @@ import ca.fxco.moreculling.utils.DirectionUtils;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.client.renderer.block.model.BakedQuad;
 import net.minecraft.client.resources.model.WeightedBakedModel;
+import net.minecraft.client.renderer.RenderType;
+import net.minecraftforge.client.model.data.ModelData;
 import net.minecraft.core.Direction;
 import net.minecraft.util.RandomSource;
 import org.jetbrains.annotations.Nullable;
@@ -20,15 +22,16 @@ import java.util.List;
 @Mixin(value = WeightedBakedModel.class, priority = 1010)
 public abstract class WeightedBakedModel_cacheMixin implements BakedOpacity {
 
-    @Shadow
-    public abstract List<BakedQuad> getQuads(@Nullable BlockState state, @Nullable Direction face, RandomSource random);
+    @Shadow(remap = false)
+    public abstract List<BakedQuad> getQuads(@Nullable BlockState state, @Nullable Direction face, RandomSource random,
+                                             ModelData modelData, @Nullable RenderType renderType);
 
     @Override
     public void resetTranslucencyCache(BlockState state) {
         byte emptyFaces = 0;
         boolean translucency = false;
         for (Direction face : DirectionUtils.DIRECTIONS) {
-            List<BakedQuad> quads = getQuads(state, face, CullingUtils.RANDOM);
+            List<BakedQuad> quads = getQuads(state, face, CullingUtils.RANDOM, ModelData.EMPTY, null);
             if (quads.isEmpty()) { // no faces = empty
                 emptyFaces = BitUtils.set(emptyFaces, face.ordinal());
             } else if (!translucency) {

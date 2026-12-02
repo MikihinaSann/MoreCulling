@@ -12,11 +12,11 @@ import org.spongepowered.asm.mixin.injection.ModifyArg;
 
 import java.util.Map;
 
-@Mixin(ModelManager.class)
+@Mixin(value = ModelManager.class, priority = 1050)
 public class ModelManager_cullShapeMixin {
 
     @ModifyArg(
-            method = {"method_45898"},
+            method = "lambda$loadBlockModels$8(Ljava/util/Map$Entry;)Lcom/mojang/datafixers/util/Pair;",
             at = @At(
                     value = "INVOKE",
                     target = "com/mojang/datafixers/util/Pair.of(Ljava/lang/Object;" +
@@ -29,7 +29,7 @@ public class ModelManager_cullShapeMixin {
                                                        Map.Entry<ResourceLocation, Resource> entry) {
         BlockModel model = (BlockModel) originalModel;
 
-        if (entry.getValue().toString().startsWith("file/") && entry.getKey().getPath().contains("block/")) {
+        if (entry.getValue().sourcePackId().startsWith("file/") && entry.getKey().getPath().contains("block/")) {
             ((ExtendedUnbakedModel) model).setUseModelShape(true);
         }
 

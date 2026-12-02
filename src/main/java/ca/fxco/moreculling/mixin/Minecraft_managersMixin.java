@@ -4,7 +4,7 @@ import ca.fxco.moreculling.MoreCulling;
 import ca.fxco.moreculling.utils.CacheUtils;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.Options;
+import net.minecraft.client.main.GameConfig;
 import net.minecraft.client.renderer.block.BlockRenderDispatcher;
 import net.minecraft.client.resources.model.ModelManager;
 import net.minecraft.server.packs.resources.ResourceManager;
@@ -24,33 +24,20 @@ public class Minecraft_managersMixin {
 
     @Shadow
     @Final
-    private BlockRenderDispatcher blockRenderDispatcher;
+    private BlockRenderDispatcher blockRenderer;
 
     @Shadow
     @Final
     private ModelManager modelManager;
 
-    @Inject(
-            method = "<init>",
-            at = @At(
-                    value = "NEW",
-                    target = "net/minecraft/client/resources/model/ModelManager",
-                    shift = At.Shift.AFTER
-            )
-    )
-    private void onModelManagerInitialized(Options args, CallbackInfo ci) {
+    @Inject(method = "<init>", at = @At("TAIL"))
+    private void onModelManagerInitialized(GameConfig args, CallbackInfo ci) {
         MoreCulling.bakedModelManager = this.modelManager;
     }
 
 
-    @Inject(
-            method = "<init>",
-            at = @At(
-                    value = "NEW",
-                    target = "net/minecraft/client/renderer/LevelRenderer"
-            )
-    )
-    private void onBlockRenderManagerInitialized(Options args, CallbackInfo ci) {
-        MoreCulling.blockRenderManager = this.blockRenderDispatcher;
+    @Inject(method = "<init>", at = @At("TAIL"))
+    private void onBlockRenderManagerInitialized(GameConfig args, CallbackInfo ci) {
+        MoreCulling.blockRenderManager = this.blockRenderer;
     }
 }

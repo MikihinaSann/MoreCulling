@@ -32,15 +32,15 @@ public abstract class AbstractBlockState_moreMixin implements MoreStateCulling {
     public abstract Block getBlock();
 
     @Shadow
-    protected abstract BlockState asBlockState();
+    protected abstract BlockState asState();
 
     @Override
     public boolean moreculling$hasQuadsOnSide(@Nullable Direction direction) {
         if (moreculling$emptyFaces == -1) {
             moreculling$emptyFaces = 0;
-            BakedModel model = MoreCulling.blockRenderManager.getBlockModel(this.asBlockState());
+            BakedModel model = MoreCulling.blockRenderManager.getBlockModel(this.asState());
             if (model != null) {
-                ((BakedOpacity) model).resetTranslucencyCache(this.asBlockState());
+                ((BakedOpacity) model).resetTranslucencyCache(this.asState());
             }
         }
         if (direction == null) {
@@ -66,40 +66,40 @@ public abstract class AbstractBlockState_moreMixin implements MoreStateCulling {
 
     @Override
     public final boolean usesCustomShouldDrawFace() {
-        return ((MoreBlockCulling) this.getBlock()).usesCustomShouldDrawFace(this.asBlockState());
+        return ((MoreBlockCulling) this.getBlock()).usesCustomShouldDrawFace(this.asState());
     }
 
     @Override
     public final Optional<Boolean> customShouldDrawFace(BlockGetter view, BlockState sideState,
                                                         BlockPos thisPos, BlockPos sidePos, Direction side) {
         return ((MoreBlockCulling) this.getBlock()).customShouldDrawFace(
-                view, this.asBlockState(), sideState, thisPos, sidePos, side
+                view, this.asState(), sideState, thisPos, sidePos, side
         );
     }
 
     @Override
     public boolean shouldAttemptToCull() {
-        return ((MoreBlockCulling) this.getBlock()).shouldAttemptToCull(this.asBlockState());
+        return ((MoreBlockCulling) this.getBlock()).shouldAttemptToCull(this.asState());
     }
 
     @Override
     public boolean shouldAttemptToCull(Direction side) {
-        return ((MoreBlockCulling) this.getBlock()).shouldAttemptToCull(this.asBlockState(), side);
+        return ((MoreBlockCulling) this.getBlock()).shouldAttemptToCull(this.asState(), side);
     }
 
     @Override
     public boolean shouldAttemptToCullAgainst(Direction side) {
-        return ((MoreBlockCulling) this.getBlock()).shouldAttemptToCullAgainst(this.asBlockState(), side);
+        return ((MoreBlockCulling) this.getBlock()).shouldAttemptToCullAgainst(this.asState(), side);
     }
 
     @Override
     public final boolean cantCullAgainst() {
-        return ((MoreBlockCulling) this.getBlock()).cantCullAgainst(this.asBlockState());
+        return ((MoreBlockCulling) this.getBlock()).cantCullAgainst(this.asState());
     }
 
     @Override
     public final boolean cantCullAgainst(Direction side) {
-        return ((MoreBlockCulling) this.getBlock()).cantCullAgainst(this.asBlockState(), side);
+        return ((MoreBlockCulling) this.getBlock()).cantCullAgainst(this.asState(), side);
     }
 
     @Override

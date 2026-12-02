@@ -14,8 +14,6 @@ description='''
 A mod that changes how multiple types of culling are handled in order to improve performance
 '''
 
-[[mixins]]
-config = "moreculling.mixins.json"
 
 [[dependencies.moreculling]]
     modId="forge"

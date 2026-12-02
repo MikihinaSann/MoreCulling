@@ -24,15 +24,15 @@ import org.spongepowered.asm.mixin.injection.callback.LocalCapture;
 public class WorldRenderer_rainMixin {
 
     @Shadow
-    private Frustum frustum;
+    private Frustum cullingFrustum;
 
     @Inject(
-            method = "renderWeather",
+            method = "renderSnowAndRain(Lnet/minecraft/client/renderer/LightTexture;FDDD)V",
             locals = LocalCapture.CAPTURE_FAILSOFT,
             at = @At(
                     value = "INVOKE",
                     target = "Lnet/minecraft/world/level/Level;getBiome(" +
-                            "Lnet/minecraft/core/BlockPos;)Lnet/minecraft/core/registries/entry/RegistryEntry;",
+                            "Lnet/minecraft/core/BlockPos;)Lnet/minecraft/core/Holder;",
                     shift = At.Shift.BEFORE
             )
     )
@@ -45,7 +45,7 @@ public class WorldRenderer_rainMixin {
         if (!MoreCulling.CONFIG.rainCulling) {
             return;
         }
-        skipLoopRef.set(!this.frustum.isVisible(new AABB(
+        skipLoopRef.set(!this.cullingFrustum.isVisible(new AABB(
                 mutable.getX() + 1,
                 world.getHeight(),
                 mutable.getZ() + 1,
@@ -56,10 +56,10 @@ public class WorldRenderer_rainMixin {
     }
 
     @WrapOperation(
-            method = "renderWeather",
+            method = "renderSnowAndRain(Lnet/minecraft/client/renderer/LightTexture;FDDD)V",
             at = @At(
                     value = "INVOKE",
-                    target = "Lnet/minecraft/world/biome/Biome;hasPrecipitation()Z"
+                    target = "Lnet/minecraft/world/level/biome/Biome;hasPrecipitation()Z"
             )
     )
     private boolean moreculling$skipRainLoop(Biome instance, Operation<Boolean> original,

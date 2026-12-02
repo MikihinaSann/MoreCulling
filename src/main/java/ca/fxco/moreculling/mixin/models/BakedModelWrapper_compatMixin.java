@@ -14,7 +14,7 @@ import org.spongepowered.asm.mixin.Shadow;
 public class BakedModelWrapper_compatMixin implements BakedOpacity {
 
     @Final
-    @Shadow
+    @Shadow(remap = false)
     protected BakedModel originalModel;
 
     @Override

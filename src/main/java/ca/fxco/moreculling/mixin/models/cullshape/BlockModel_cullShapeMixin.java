@@ -11,7 +11,8 @@ import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.client.resources.model.BakedModel;
 import net.minecraft.client.resources.model.ModelBaker;
-import net.minecraft.client.resources.model.ModelBakery;
+import net.minecraft.client.resources.model.ModelState;
+import net.minecraft.client.resources.model.Material;
 import net.minecraft.client.renderer.block.model.BlockModel;
 import net.minecraft.client.renderer.block.model.BlockElement;
 import net.minecraft.client.renderer.block.model.BlockElementFace;
@@ -32,7 +33,6 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 import java.util.List;
-import java.util.Map;
 import java.util.function.Function;
 
 @Mixin(BlockModel.class)
@@ -43,10 +43,8 @@ public abstract class BlockModel_cullShapeMixin implements ExtendedUnbakedModel 
     protected BlockModel parent;
 
     @Shadow
-    public abstract List<BlockElement> getGuiEventListeners();
+    public abstract List<BlockElement> getElements();
 
-    @Shadow
-    public String id;
     @Unique
     @Nullable
     private List<CullShapeElement> cullShapeGuiEventListeners = null;
@@ -86,38 +84,25 @@ public abstract class BlockModel_cullShapeMixin implements ExtendedUnbakedModel 
             method = "<clinit>",
             at = @At(
                     value = "INVOKE",
-                    target = "Lcom/google/gson/GsonBuilder;create()Lcom/google/gson/Gson;"
+                    target = "Lcom/google/gson/GsonBuilder;create()Lcom/google/gson/Gson;",
+                    remap = false
             )
     )
     private static Gson registerCustomTypeAdapter(GsonBuilder instance, Operation<Gson> original) {
         return original.call(instance.registerTypeAdapter(CullShapeElement.class, new CullShapeElement.Deserializer()));
     }
 
-    @WrapOperation(
-            method = "bake(Lnet/minecraft/client/renderer/model/ModelBaker;" +
-                    "Lnet/minecraft/client/resources/model/BlockModel;Ljava/util/function/Function;" +
-                    "Lnet/minecraft/client/resources/model/ModelBakery;Lnet/minecraft/resources/ResourceLocation;Z)" +
-                    "Lnet/minecraft/client/resources/model/BakedModel;",
-            at = @At(
-                    value = "INVOKE",
-                    target = "Ljava/util/Map;get(Ljava/lang/Object;)Ljava/lang/Object;"
-            )
-    )
-    private Object overrideFaceData(Map<Direction, BlockElementFace> map, Object direction, Operation<BlockElementFace> original) {
-        return modifyElementFace(original.call(map, direction));
-    }
-
     @Inject(
-            method = "bake(Lnet/minecraft/client/renderer/model/ModelBaker;" +
-                    "Lnet/minecraft/client/resources/model/BlockModel;Ljava/util/function/Function;" +
-                    "Lnet/minecraft/client/resources/model/ModelBakery;Lnet/minecraft/resources/ResourceLocation;Z)" +
+            method = "bake(Lnet/minecraft/client/resources/model/ModelBaker;" +
+                    "Lnet/minecraft/client/renderer/block/model/BlockModel;Ljava/util/function/Function;" +
+                    "Lnet/minecraft/client/resources/model/ModelState;Lnet/minecraft/resources/ResourceLocation;Z)" +
                     "Lnet/minecraft/client/resources/model/BakedModel;",
             at = @At(
                     value = "RETURN"
             )
     )
-    private void onBake(ModelBaker baker, BlockModel parent, Function<ResourceLocation, TextureAtlasSprite> textureGetter,
-                        ModelBakery settings, ResourceLocation id, boolean hasDepth,
+    private void onBake(ModelBaker baker, BlockModel parent, Function<Material, TextureAtlasSprite> textureGetter,
+                        ModelState settings, ResourceLocation id, boolean hasDepth,
                         CallbackInfoReturnable<BakedModel> cir) {
         BakedModel bakedModel = cir.getReturnValue();
         if (bakedModel == null) {
@@ -128,7 +113,7 @@ public abstract class BlockModel_cullShapeMixin implements ExtendedUnbakedModel 
             return;
         }
         if (getUseModelShape(id)) {
-            List<BlockElement> modelGuiEventListenerList = this.getGuiEventListeners();
+            List<BlockElement> modelGuiEventListenerList = this.getElements();
             if (modelGuiEventListenerList != null && !modelGuiEventListenerList.isEmpty()) {
                 VoxelShape voxelShape = Shapes.empty();
                 for (BlockElement e : modelGuiEventListenerList) {

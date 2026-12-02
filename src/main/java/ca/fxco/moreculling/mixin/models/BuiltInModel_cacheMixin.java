@@ -24,13 +24,13 @@ public abstract class BuiltInModel_cacheMixin implements BakedOpacity {
 
     @Shadow
     @Final
-    private TextureAtlasSprite sprite;
+    private TextureAtlasSprite particleTexture;
     @Unique
     private @Nullable VoxelShape cullVoxelShape;
 
     @Override
     public void resetTranslucencyCache(BlockState state) {
-        ((MoreStateCulling) state).moreculling$setHasTextureTranslucency(((SpriteOpacity) sprite).hasTranslucency());
+        ((MoreStateCulling) state).moreculling$setHasTextureTranslucency(((SpriteOpacity) particleTexture).hasTranslucency());
     }
 
     @Override

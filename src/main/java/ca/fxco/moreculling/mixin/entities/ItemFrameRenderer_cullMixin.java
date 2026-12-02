@@ -48,17 +48,14 @@ public abstract class ItemFrameRenderer_cullMixin<T extends ItemFrame> extends E
 
     @Shadow
     @Final
-    protected net.minecraft.client.renderer.entity.EntityRenderDispatcher dispatcher;
-    @Shadow
-    @Final
-    private BlockRenderDispatcher blockRenderManager;
+    private BlockRenderDispatcher blockRenderer;
     @Shadow
     @Final
     private ItemRenderer itemRenderer;
     @Shadow
-    protected abstract ModelResourceLocation getModelId(T entity, ItemStack stack);
+    protected abstract ModelResourceLocation getFrameModelResourceLoc(T entity, ItemStack stack);
     @Shadow
-    protected abstract int getLight(T itemFrame, int glowLight, int regularLight);
+    protected abstract int getLightVal(T itemFrame, int glowLight, int regularLight);
 
     protected ItemFrameRenderer_cullMixin(EntityRendererProvider.Context ctx) {
         super(ctx);
@@ -106,12 +103,12 @@ public abstract class ItemFrameRenderer_cullMixin<T extends ItemFrame> extends E
                 int mapId = optionalInt.getAsInt();
                 MapItemSavedData mapState = MapItem.getSavedData(mapId, ((ItemFrame)itemFrameEntity).level());
                 if (mapState != null) { // Map is present
-                    if (shouldShowMapFace(direction, ((net.minecraft.world.entity.Entity)itemFrameEntity).getPosition(1.0f), this.dispatcher.camera.getPosition())) {
+                    if (shouldShowMapFace(direction, ((net.minecraft.world.entity.Entity)itemFrameEntity).getPosition(1.0f), this.entityRenderDispatcher.camera.getPosition())) {
                         skipFrontRender = !((MapOpacity) mapState).hasTransparency();
                         double di;
                         double offsetZFighting = isInvisible ? 0.5 :
                                 skipFrontRender ?
-                                        ((di = this.dispatcher.distanceToSqr(itemFrameEntity) / 5000) > 6 ?
+                                        ((di = this.entityRenderDispatcher.distanceToSqr(itemFrameEntity) / 5000) > 6 ?
                                                 Math.max(0.4452 - di, 0.4) : 0.4452) :
                                         0.4375;
                         matrixStack.translate(0.0, 0.0, offsetZFighting);
@@ -128,7 +125,7 @@ public abstract class ItemFrameRenderer_cullMixin<T extends ItemFrame> extends E
                                 mapId,
                                 mapState,
                                 true,
-                                this.getLight(
+                                this.getLightVal(
                                         itemFrameEntity,
                                         LightTexture.FULL_SKY | 0xD2,
                                         i
@@ -141,7 +138,7 @@ public abstract class ItemFrameRenderer_cullMixin<T extends ItemFrame> extends E
                 matrixStack.mulPose(com.mojang.math.Axis.ZP.rotationDegrees(
                         (float) itemFrameEntity.getRotation() * 360.0f / 8.0f)
                 );
-                int l = this.getLight(itemFrameEntity, LightTexture.FULL_BRIGHT, i);
+                int l = this.getLightVal(itemFrameEntity, LightTexture.FULL_BRIGHT, i);
                 matrixStack.scale(0.5f, 0.5f, 0.5f);
                 // Use extended item renderer here
                 ((ExtendedItemRenderer) this.itemRenderer).renderItemFrameItem(
@@ -150,18 +147,18 @@ public abstract class ItemFrameRenderer_cullMixin<T extends ItemFrame> extends E
                         vertexConsumerProvider,
                         l,
                         itemFrameEntity,
-                        this.dispatcher.camera
+                        this.entityRenderDispatcher.camera
                 );
             }
             matrixStack.popPose();
         }
         if (!isInvisible) { // Render Item Frame block model
-            ModelManager bakedModelManager = this.blockRenderManager.getBlockModelShaper().getModelManager();
-            ModelResourceLocation modelIdentifier = this.getModelId(itemFrameEntity, itemStack);
+            ModelManager bakedModelManager = this.blockRenderer.getBlockModelShaper().getModelManager();
+            ModelResourceLocation modelIdentifier = this.getFrameModelResourceLoc(itemFrameEntity, itemStack);
             matrixStack.translate(-0.5, -0.5, -0.5);
             if (CullingUtils.shouldCullBack(itemFrameEntity)) {
                 if (skipFrontRender) {
-                    ((ExtendedBlockModelRenderer) this.blockRenderManager.getModelRenderer()).renderModelForFaces(
+                    ((ExtendedBlockModelRenderer) this.blockRenderer.getModelRenderer()).renderModelForFaces(
                             matrixStack.last(),
                             vertexConsumerProvider.getBuffer(RenderType.entitySolid(new ResourceLocation("minecraft", "textures/entity/item_frame.png"))),
                             null,
@@ -174,7 +171,7 @@ public abstract class ItemFrameRenderer_cullMixin<T extends ItemFrame> extends E
                             MAP_RENDER_SIDES
                     );
                 } else {
-                    ((ExtendedBlockModelRenderer) this.blockRenderManager.getModelRenderer()).renderModelWithoutFace(
+                    ((ExtendedBlockModelRenderer) this.blockRenderer.getModelRenderer()).renderModelWithoutFace(
                             matrixStack.last(),
                             vertexConsumerProvider.getBuffer(RenderType.entitySolid(new ResourceLocation("minecraft", "textures/entity/item_frame.png"))),
                             null,
@@ -189,7 +186,7 @@ public abstract class ItemFrameRenderer_cullMixin<T extends ItemFrame> extends E
                 }
             } else {
                 if (skipFrontRender) {
-                    ((ExtendedBlockModelRenderer) this.blockRenderManager.getModelRenderer()).renderModelWithoutFace(
+                    ((ExtendedBlockModelRenderer) this.blockRenderer.getModelRenderer()).renderModelWithoutFace(
                             matrixStack.last(),
                             vertexConsumerProvider.getBuffer(RenderType.entitySolid(new ResourceLocation("minecraft", "textures/entity/item_frame.png"))),
                             null,
@@ -202,7 +199,7 @@ public abstract class ItemFrameRenderer_cullMixin<T extends ItemFrame> extends E
                             Direction.NORTH
                     );
                 } else {
-                    this.blockRenderManager.getModelRenderer().renderModel(
+                    this.blockRenderer.getModelRenderer().renderModel(
                             matrixStack.last(),
                             vertexConsumerProvider.getBuffer(RenderType.entitySolid(new ResourceLocation("minecraft", "textures/entity/item_frame.png"))),
                             null,

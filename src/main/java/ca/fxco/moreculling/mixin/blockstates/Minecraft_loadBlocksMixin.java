@@ -3,7 +3,7 @@ package ca.fxco.moreculling.mixin.blockstates;
 import ca.fxco.moreculling.MoreCulling;
 import ca.fxco.moreculling.api.block.MoreBlockCulling;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.Options;
+import net.minecraft.client.main.GameConfig;
 import net.minecraft.core.registries.BuiltInRegistries;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
@@ -15,10 +15,10 @@ public class Minecraft_loadBlocksMixin {
 
 
     @Inject(
-            method = "<init>(Lnet/minecraft/client/Options;)V",
+            method = "<init>(Lnet/minecraft/client/main/GameConfig;)V",
             at = @At("RETURN")
     )
-    private void onInit(Options args, CallbackInfo ci) {
+    private void onInit(GameConfig args, CallbackInfo ci) {
         BuiltInRegistries.BLOCK.forEach(block -> {
             ((MoreBlockCulling) block).setCanCull(MoreCulling.CONFIG.modCompatibility.putIfAbsent(
                     BuiltInRegistries.BLOCK.getKey(block).getNamespace(),

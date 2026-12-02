@@ -27,15 +27,15 @@ import static ca.fxco.moreculling.utils.MathUtils.ONE_SIGN_ROTATION;
 public class SignRenderer_textMixin {
 
     @WrapWithCondition(
-            method = "render(Lnet/minecraft/world/level/block/entity/SignBlockEntity;" +
+            method = "renderSignWithText(Lnet/minecraft/world/level/block/entity/SignBlockEntity;" +
                     "Lcom/mojang/blaze3d/vertex/PoseStack;" +
                     "Lnet/minecraft/client/renderer/MultiBufferSource;IILnet/minecraft/world/level/block/state/BlockState;" +
-                    "Lnet/minecraft/world/level/block/AbstractSignBlock;" +
-                    "Lnet/minecraft/world/level/block/WoodType;Lnet/minecraft/client/model/Model;)V",
+                    "Lnet/minecraft/world/level/block/SignBlock;" +
+                    "Lnet/minecraft/world/level/block/state/properties/WoodType;Lnet/minecraft/client/model/Model;)V",
             at = @At(
                     value = "INVOKE",
                     target = "Lnet/minecraft/client/renderer/blockentity/SignRenderer;" +
-                            "renderText(Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/block/entity/SignText;" +
+                            "renderSignText(Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/block/entity/SignText;" +
                             "Lcom/mojang/blaze3d/vertex/PoseStack;" +
                             "Lnet/minecraft/client/renderer/MultiBufferSource;IIIZ)V",
                     ordinal = 0
@@ -48,15 +48,15 @@ public class SignRenderer_textMixin {
     }
 
     @WrapWithCondition(
-            method = "render(Lnet/minecraft/world/level/block/entity/SignBlockEntity;" +
+            method = "renderSignWithText(Lnet/minecraft/world/level/block/entity/SignBlockEntity;" +
                     "Lcom/mojang/blaze3d/vertex/PoseStack;" +
                     "Lnet/minecraft/client/renderer/MultiBufferSource;IILnet/minecraft/world/level/block/state/BlockState;" +
-                    "Lnet/minecraft/world/level/block/AbstractSignBlock;" +
-                    "Lnet/minecraft/world/level/block/WoodType;Lnet/minecraft/client/model/Model;)V",
+                    "Lnet/minecraft/world/level/block/SignBlock;" +
+                    "Lnet/minecraft/world/level/block/state/properties/WoodType;Lnet/minecraft/client/model/Model;)V",
             at = @At(
                     value = "INVOKE",
                     target = "Lnet/minecraft/client/renderer/blockentity/SignRenderer;" +
-                            "renderText(Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/block/entity/SignText;" +
+                            "renderSignText(Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/block/entity/SignText;" +
                             "Lcom/mojang/blaze3d/vertex/PoseStack;" +
                             "Lnet/minecraft/client/renderer/MultiBufferSource;IIIZ)V",
                     ordinal = 1

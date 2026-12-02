@@ -11,6 +11,6 @@ import java.util.Map;
 @Mixin(BlockModelShaper.class)
 public interface BlockModelShaperAccessor {
 
-    @Accessor
+    @Accessor("modelByStateCache")
     Map<BlockState, BakedModel> getModels();
 }

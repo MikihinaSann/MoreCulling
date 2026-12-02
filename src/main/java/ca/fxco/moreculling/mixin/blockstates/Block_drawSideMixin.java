@@ -66,7 +66,7 @@ public class Block_drawSideMixin implements MoreBlockCulling {
      * If your mixin breaks due to this, please use the API if MoreCulling is present
      */
     @Inject(
-            method = "shouldDrawSide",
+            method = "shouldRenderFace",
             at = @At("HEAD"),
             cancellable = true
     )

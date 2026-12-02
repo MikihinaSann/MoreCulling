@@ -3,6 +3,7 @@ plugins {
     id 'idea'
     id 'maven-publish'
     id 'net.minecraftforge.gradle' version '[6.0,6.2)'
+    id 'org.spongepowered.mixin' version '0.7.38'
 }
 
 version = mod_version
@@ -55,6 +56,8 @@ minecraft {
 dependencies {
     minecraft 'net.minecraftforge:forge:1.20.1-47.4.10'
 
+    annotationProcessor 'org.spongepowered:mixin:0.8.5:processor'
+
     // Cloth Config (includes AutoConfig)
     implementation fg.deobf("me.shedaniel.cloth:cloth-config-forge:${cloth_config_version}")
 
@@ -76,6 +79,16 @@ dependencies {
     implementation(jarJar("com.github.bawnorton.mixinsquared:mixinsquared-forge:${mixinsquared_version}")) {
         jarJar.ranged(it, "[${mixinsquared_version},)")
     }
+}
+
+mixin {
+    add sourceSets.main, "${mod_id}.refmap.json"
+    config "${mod_id}.mixins.json"
+}
+
+tasks.named('compileJava') {
+    outputs.file layout.buildDirectory.file("tmp/compileJava/${mod_id}.refmap.json")
+    outputs.file layout.buildDirectory.file('tmp/compileJava/compileJava-mappings.tsrg')
 }
 
 processResources {

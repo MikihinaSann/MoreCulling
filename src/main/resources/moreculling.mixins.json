@@ -45,6 +45,7 @@
     "models.cullshape.ModelManager_cullShapeMixin",
     "models.cullshape.Deserializer_cullShapeMixin",
     "models.cullshape.BlockModel_cullShapeMixin",
+    "models.cullshape.ElementsModel_cullShapeMixin",
     "models.cullshape.ShapeCache_cullShapeMixin",
     "renderers.BlockModelRenderer_cullMixin",
     "renderers.ItemRenderer_apiMixin",

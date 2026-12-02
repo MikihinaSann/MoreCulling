@@ -15,7 +15,7 @@ import org.spongepowered.asm.mixin.injection.At;
 
 import static ca.fxco.moreculling.MoreCulling.blockRenderManager;
 
-@Mixin(targets = "net/minecraft/world/level/block/BlockBehaviour$BlockStateBase$ShapeCache")
+@Mixin(targets = "net/minecraft/world/level/block/state/BlockBehaviour$BlockStateBase$Cache")
 public class ShapeCache_cullShapeMixin {
 
     @WrapOperation(

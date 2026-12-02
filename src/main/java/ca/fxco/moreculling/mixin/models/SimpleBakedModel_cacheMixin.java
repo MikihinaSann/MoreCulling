@@ -31,7 +31,7 @@ public abstract class SimpleBakedModel_cacheMixin implements BakedOpacity {
 
     @Shadow
     @Final
-    protected Map<Direction, List<BakedQuad>> faceQuads; // cullface quads
+    protected Map<Direction, List<BakedQuad>> culledFaces; // cullface quads
     @Unique
     private @Nullable VoxelShape cullVoxelShape;
 
@@ -40,7 +40,7 @@ public abstract class SimpleBakedModel_cacheMixin implements BakedOpacity {
         DirectionBits emptyFaces = new DirectionBits();
         boolean translucency = false;
 
-        for (Map.Entry<Direction, List<BakedQuad>> entry : faceQuads.entrySet()) {
+        for (Map.Entry<Direction, List<BakedQuad>> entry : culledFaces.entrySet()) {
             Direction direction = entry.getKey();
             List<BakedQuad> layeredQuads = entry.getValue();
             if (!layeredQuads.isEmpty()) {
