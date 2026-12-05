@@ -4,6 +4,7 @@ import ca.fxco.moreculling.MoreCulling;
 import ca.fxco.moreculling.api.block.LeavesCulling;
 import ca.fxco.moreculling.api.blockstate.MoreStateCulling;
 import it.unimi.dsi.fastutil.objects.Object2ByteLinkedOpenHashMap;
+import me.jellysquid.mods.sodium.client.SodiumClientMod;
 
 import net.minecraft.world.level.block.*;
 import net.minecraft.world.level.block.state.BlockState;
@@ -22,9 +23,13 @@ import net.minecraft.world.level.BlockGetter;
 import java.util.Optional;
 
 public class CullingUtils {
-    private static final ThreadLocal<Object2ByteLinkedOpenHashMap<Block.BlockStatePairKey>> CULL_MAP = ThreadLocal.withInitial(() -> new Object2ByteLinkedOpenHashMap<>(256, 0.25F));
+    private static final ThreadLocal<Object2ByteLinkedOpenHashMap<Block.BlockStatePairKey>> CULL_MAP = ThreadLocal.withInitial(() -> {
+        Object2ByteLinkedOpenHashMap<Block.BlockStatePairKey> map = new Object2ByteLinkedOpenHashMap<>(256, 0.25F);
+        map.defaultReturnValue((byte) 127);
+        return map;
+    });
 
-    public static final RandomSource RANDOM = RandomSource.create();
+    public static final RandomSource RANDOM = RandomSource.createThreadSafe();
 
     /**
      * Replaces the default vanilla culling with a custom implementation
@@ -90,7 +95,7 @@ public class CullingUtils {
     public static boolean areLeavesOpaque() {
         GraphicsStatus mode = Minecraft.getInstance().options.graphicsMode().get();
         return CompatUtils.IS_SODIUM_LOADED ?
-                true :
+                !SodiumClientMod.options().quality.leavesQuality.isFancy(mode) :
                 mode.getId() < GraphicsStatus.FANCY.getId();
     }
 

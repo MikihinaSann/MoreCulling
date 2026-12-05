@@ -10,7 +10,7 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.core.Direction;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
-import net.minecraft.util.RandomSource;
+import net.minecraft.world.level.levelgen.SingleThreadedRandomSource;
 import org.jetbrains.annotations.Nullable;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
@@ -24,7 +24,7 @@ import java.util.List;
 public abstract class BlockModelRenderer_cullMixin implements ExtendedBlockModelRenderer {
 
     @Unique
-    private final RandomSource rand = RandomSource.create(42L);
+    private final RandomSource rand = new SingleThreadedRandomSource(42L);
 
     @Shadow
     @Final
