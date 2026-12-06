@@ -56,6 +56,12 @@ public class VertexUtils {
             minPos.min(pos);
             maxPos.max(pos);
         }
+        if (minPos.x() == maxPos.x()) {
+            if (maxPos.x() < imageWidth) maxPos.x++; else minPos.x--;
+        }
+        if (minPos.y() == maxPos.y()) {
+            if (maxPos.y() < imageHeight) maxPos.y++; else minPos.y--;
+        }
         return new QuadBounds(minPos.x(), minPos.y(), maxPos.x(), maxPos.y());
     }
 
